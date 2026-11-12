@@ -1,16 +1,17 @@
 ### 2026-11-12 — Why live checks ran 7 to 8 s, and the 100 labels re-scored (Fable 5.2)
 
-Branch `speed-rescore`, three code commits on `a2160cb`. Not merged, not pushed, not deployed.
+Three code commits on `a2160cb`, merged to `main` and pushed on 2026-11-12 (owner's call). **Deployed and timed on the Space the same day:** `/health` answered `ocr_threads: 2` about 30 s after the workflow went green, `tools/verify_deploy.py` passed against the live URL (3.9 s on the instance), and 22 live checks over the 11 registry labels took a median 3.5 s and at most 3.9 s from a client, none over 5 s. The filing with the misprinted heading took 3.5 and 3.7 s; it had taken 6.9 to 8.4 s on the build before.
 
-- **Speed.** The OCR engine (onnxruntime under RapidOCR) sizes its thread pool from the machine's core count. In a container held to two CPUs that is one spinning thread per host core. Reproduced in the built image with `--cpus=2` on a sixteen-core machine, 11 registry labels through `/check`: median 6.9 s, longest 15.4 s, ten of eleven over 5 s. With the pool sized to the quota: median 3.5 s, longest 4.2 s, none over. OCR alone: 6.85 s a label down to 1.41 s, identical text. `extract/ocr.py` reads the cgroup quota; `OCR_THREADS` overrides; `/health` shows `ocr_threads`. The Space itself has not been timed with it, so whether the host applies a quota the same way is unproven until a deploy shows `ocr_threads: 2` and a faster check.
+- **Speed.** The OCR engine (onnxruntime under RapidOCR) sizes its thread pool from the machine's core count. In a container held to two CPUs that is one spinning thread per host core. Reproduced in the built image with `--cpus=2` on a sixteen-core machine, 11 registry labels through `/check`: median 6.9 s, longest 15.4 s, ten of eleven over 5 s. With the pool sized to the quota: median 3.5 s, longest 4.2 s, none over. OCR alone: 6.85 s a label down to 1.41 s, identical text. `extract/ocr.py` reads the cgroup quota; `OCR_THREADS` overrides; `/health` shows `ocr_threads`. The Space applies its limit the same way: see the live figures above.
 - **Reader.** The reply is 0.5 s to first token and the rest generation, about 125 tokens a second; a JPEG upload changed nothing. The warning's value slot is now told to stay null (372 to 345 output tokens at the median). Local checks on the 11 registry labels: median 3.7 s and longest 4.9 s before, 3.3 s and 3.9 s after.
 - **Scored run.** `docs/evaluation/synthetic-100-2026-11-12/`: 0 false passes, 0 false fails; compliant 35 passed and 15 held, defective 37 failed and 13 held. The old request held roughly one label in five on the warning at random (18 of 100 in the first old-code run): in 13 of 40 old-style calls the reader wrote a summary in the value slot, which failed the scan cross-check though the quote matched. Two old-code runs agreed in total (27/23, 26/24) and swapped 15 labels between them; three new-code runs differ by one label.
 
 Validation: `pytest -m "not live"` 497 passed; ruff clean. The first thread commit (`5500ed2`) fails the deciding-layer import scan; `801fc6c` fixes it, so squash or keep both.
 
 Not done:
-- Deploy, then read `ocr_threads` and the check time on the Space.
-- The site figure says "Checked in 6.9 s"; retake it after a deploy.
+- README and DESIGN still say the deployed instance has not been timed with the change.
+- The site figure says "Checked in 6.9 s"; it can be retaken now.
+- Batch throughput on the Space (README: 2.1 s a label) was measured on the old pool and not re-measured.
 - The uptime probe's speed check is still a warning. Revisit once the Space's time is known.
 - The reader still corrects a misprinted word some of the time (one label of 100 moved between runs on it).
 - Live tests not run. About 770 paid reader calls were made for these measurements, 600 of them the six 100-label runs.
