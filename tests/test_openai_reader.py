@@ -109,7 +109,7 @@ def test_an_unpriced_model_is_refused():
 
 def test_the_cap_counts_real_cost_and_logs_each_call(tmp_path):
     log = tmp_path / "usage.jsonl"
-    cap = SpendCap(cap_usd=1.0, first_estimate_usd=0.05, log_path=log)
+    cap = SpendCap(cap_usd=1.0, log_path=log)
     reader = _reader(lambda r: _response(), spend=cap)
     reader.extract(PNG)
     reader.extract(PNG)
@@ -128,8 +128,9 @@ def test_the_next_call_is_refused_when_it_would_pass_the_cap():
         calls.append(1)
         return _response()
 
-    cap = SpendCap(cap_usd=2.5 * one, first_estimate_usd=one)
-    reader = _reader(handler, spend=cap)
+    # Each call is reserved at 1000 input and 3000 output tokens, a shade over one.
+    cap = SpendCap(cap_usd=2.5 * one)
+    reader = _reader(handler, spend=cap, max_input_tokens=1000, max_output_tokens=3000)
     reader.extract(PNG)
     reader.extract(PNG)
     with pytest.raises(SpendCapReached):
@@ -145,8 +146,9 @@ def test_concurrent_calls_reserve_before_they_spend():
         gate.wait(5)
         return _response()
 
-    cap = SpendCap(cap_usd=2.5 * one, first_estimate_usd=one)
-    reader = _reader(handler, spend=cap)
+    # Each call is reserved at 1000 input and 3000 output tokens, a shade over one.
+    cap = SpendCap(cap_usd=2.5 * one)
+    reader = _reader(handler, spend=cap, max_input_tokens=1000, max_output_tokens=3000)
     results = []
 
     def run():
@@ -167,10 +169,149 @@ def test_concurrent_calls_reserve_before_they_spend():
 
 
 def test_a_call_that_fails_without_usage_is_charged_its_reservation():
-    cap = SpendCap(cap_usd=1.0, first_estimate_usd=0.05)
+    cap = SpendCap(cap_usd=1.0)
     with pytest.raises(httpx.HTTPStatusError):
-        _reader(lambda r: httpx.Response(500, json={}), spend=cap).extract(PNG)
-    assert cap.spent_usd == pytest.approx(0.05)
+        _reader(lambda r: httpx.Response(500, json={}), spend=cap, max_input_tokens=1000,
+                max_output_tokens=3000).extract(PNG)
+    assert cap.spent_usd == pytest.approx(cost_usd("gpt-6.2-sol", {"input_tokens": 1000, "output_tokens": 3000}))
+
+
+def test_every_request_bounds_its_output():
+    seen = {}
+
+    def handler(request):
+        seen["body"] = json.loads(request.content)
+        return _response()
+
+    _reader(handler, max_output_tokens=4321).extract(PNG)
+    assert seen["body"]["max_output_tokens"] == 4321
+
+
+def test_a_call_is_reserved_at_its_worst_case_cost_not_a_past_average():
+    # The bound is the input allowance and the output limit at full price, so a
+    # cap that holds one worst case but not two refuses the second call even
+    # when the first came in cheap.
+    worst = cost_usd("gpt-6.2-sol", {"input_tokens": 1000, "output_tokens": 3000})
+    cap = SpendCap(cap_usd=1.5 * worst)
+    cheap = {"input_tokens": 10, "output_tokens": 10}
+    reader = _reader(lambda r: _response(usage=cheap), spend=cap, max_input_tokens=1000, max_output_tokens=3000)
+    reader.extract(PNG)
+    reader.extract(PNG)  # spent so far is tiny, so a whole worst case still fits
+    assert cap.spent_usd < worst
+    pricey = SpendCap(cap_usd=1.5 * worst)
+    gate = threading.Event()
+
+    def slow(request):
+        gate.wait(5)
+        return _response(usage=cheap)
+
+    slow_reader = _reader(slow, spend=pricey, max_input_tokens=1000, max_output_tokens=3000)
+    outcomes = []
+
+    def run():
+        try:
+            slow_reader.extract(PNG)
+            outcomes.append("ok")
+        except SpendCapReached:
+            outcomes.append("refused")
+
+    threads = [threading.Thread(target=run) for _ in range(2)]
+    for t in threads:
+        t.start()
+    gate.set()
+    for t in threads:
+        t.join()
+    assert sorted(outcomes) == ["ok", "refused"]
+
+
+def test_spend_never_passes_the_cap_when_calls_cost_up_to_their_reservation():
+    # The probe that showed the old projection could be overrun: two calls
+    # reserved at a low estimate each billed far more.
+    cap = SpendCap(cap_usd=0.1)
+    first = cap.reserve(0.05)
+    second = cap.reserve(0.05)
+    with pytest.raises(SpendCapReached):
+        cap.reserve(0.05)
+    cap.settle(first, 0.05)
+    cap.settle(second, 0.05)
+    assert cap.spent_usd <= 0.1
+
+
+def test_a_call_that_cost_more_than_its_reservation_raises_later_reservations():
+    cap = SpendCap(cap_usd=1.0)
+    cap.settle(cap.reserve(0.05), 0.2)
+    assert cap.reserve(0.05) == pytest.approx(0.2)
+
+
+def test_a_usage_log_works_without_a_cap(tmp_path):
+    log = tmp_path / "usage.jsonl"
+    meter = SpendCap(cap_usd=None, log_path=log)
+    reader = _reader(lambda r: _response(), spend=meter)
+    for _ in range(3):
+        reader.extract(PNG)
+    assert len(log.read_text(encoding="utf-8").splitlines()) == 3
+
+
+def test_a_usage_log_setting_alone_logs_paid_calls(tmp_path):
+    from label_assay.config import Settings
+    from label_assay.web import service
+
+    service._EXTRACTORS.clear()
+    service._METER = None
+    log = tmp_path / "usage.jsonl"
+    reader = service.default_extractor(Settings(reader="openai", openai_api_key="k", usage_log=str(log),
+                                                spend_cap_usd=None, _env_file=None))
+    assert reader._spend is not None
+    service._EXTRACTORS.clear()
+    service._METER = None
+
+
+def test_a_cap_set_after_the_reader_was_cached_still_applies():
+    from label_assay.config import Settings
+    from label_assay.web import service
+
+    service._EXTRACTORS.clear()
+    service._METER = None
+    uncapped = service.default_extractor(Settings(reader="openai", openai_api_key="k", _env_file=None))
+    uncapped._spend.settle(uncapped._spend.reserve(0.01), 0.01)
+    capped = service.default_extractor(Settings(reader="openai", openai_api_key="k", spend_cap_usd=0.05,
+                                                _env_file=None))
+    assert capped._spend is not None
+    with pytest.raises(SpendCapReached):
+        capped._spend.reserve(0.05)  # 0.01 already spent counts against the new cap
+    service._EXTRACTORS.clear()
+    service._METER = None
+
+
+def test_concurrent_first_calls_share_one_reader(monkeypatch):
+    from label_assay.config import Settings
+    from label_assay.web import service
+
+    service._EXTRACTORS.clear()
+    service._METER = None
+    barrier = threading.Barrier(2)
+
+    class Slow:
+        def __init__(self, **kwargs):
+            # Unsynchronized, both threads meet here and each builds its own
+            # reader with its own ledger. Synchronized, the second waits outside.
+            try:
+                barrier.wait(1)
+            except threading.BrokenBarrierError:
+                pass
+            self._spend = kwargs.get("spend")
+
+    monkeypatch.setattr(service, "OpenAIExtractor", Slow)
+    settings = Settings(reader="openai", openai_api_key="k", spend_cap_usd=0.1, _env_file=None)
+    built = []
+    threads = [threading.Thread(target=lambda: built.append(service.default_extractor(settings))) for _ in range(2)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert built[0] is built[1]
+    service._EXTRACTORS.clear()
+    service._METER = None
 
 
 # --- selection --------------------------------------------------------------------
