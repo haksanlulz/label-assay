@@ -76,12 +76,12 @@ def write_pack(out: Path, samples: list[Sample], *, source: str) -> None:
         key = replay_key(sample.image)
         (out / "images" / f"{sample.id}.png").write_bytes(sample.image)
         (out / "extractions" / f"{key}.json").write_text(
-            sample.extraction.model_dump_json(indent=2) + "\n", encoding="utf-8")
+            sample.extraction.model_dump_json(indent=2) + "\n", encoding="utf-8", newline="\n")
         rows.append({"id": sample.id, "title": sample.title, "note": sample.note,
                      "image": f"images/{sample.id}.png", "key": key,
                      "application": sample.application.model_dump(mode="json")})
     (out / "samples.json").write_text(
-        json.dumps({"source": source, "samples": rows}, indent=2) + "\n", encoding="utf-8")
+        json.dumps({"source": source, "samples": rows}, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 def load_pack(folder: Path) -> ReplayPack:
@@ -122,5 +122,5 @@ class RecordingExtractor:
     def extract(self, image: bytes) -> Extraction:
         extraction = self._inner.extract(image)
         (self._folder / f"{fixture_key(image)}.json").write_text(
-            extraction.model_dump_json(indent=2) + "\n", encoding="utf-8")
+            extraction.model_dump_json(indent=2) + "\n", encoding="utf-8", newline="\n")
         return extraction
