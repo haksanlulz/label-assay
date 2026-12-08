@@ -5,12 +5,17 @@ instead of a stack trace.
 
 from __future__ import annotations
 
+import dataclasses
 import logging
 import threading
 import time
-from pathlib import Path
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from statistics import median
 from typing import NamedTuple
+
+from rapidfuzz import fuzz
 
 from label_assay.config import Settings
 from label_assay.domain.models import Application, LabelReport
@@ -24,10 +29,11 @@ from label_assay.extract.images import (
     downscale_for_vision,
     transpose_image,
 )
-from label_assay.extract.ocr import OcrLine, read_lines
+from label_assay.extract.ocr import OcrLine, read_lines, reread_boxes
 from label_assay.extract.replay import RecordingExtractor, ReplayPack, load_pack
 from label_assay.rulebook.loader import Rulebook, load_rulebook
-from label_assay.verify.confidence import corroborates_exactly
+from label_assay.text.normalize import squash
+from label_assay.verify.confidence import corroborates_exactly, ocr_is_alive, unconfirmed_fields
 from label_assay.verify.engine import verify
 from label_assay.web.budget import BudgetExhausted, DailyBudget
 
@@ -174,6 +180,173 @@ def _recover_rotated_warning(
     return lines
 
 
+# --- a second look at lines the first read left unconfirmed -------------------
+#
+# The full-page scan loses text that is plainly printed: its detector drops a
+# whole line of the warning now and then, and reads "(1)" as "(l)" or a zero as
+# "o" from the tight crop it cuts. Every such label was held for a person. The
+# strip reader (extract/ocr.reread_boxes) reads one line at a time, magnified,
+# and answers only when two magnifications agree. Nothing here lowers a bar:
+# the statement must still be in the scan character for character, and a field
+# must still be corroborated; the second look only supplies a better read of
+# pixels the first one already covered. It is paid for only when the first read
+# left something unconfirmed.
+
+_Rereader = Callable[..., list[OcrLine | None]]
+_REREAD_MARGIN = 4            # pixels around a strip; the detector's own crop is too tight
+_REREAD_CONFIDENCE = 0.80     # a strip read less sure than this is not used
+_STATEMENT_LINE_MIN = 6       # shorter scan lines match any long text by accident
+_STATEMENT_LINE_FLOOR = 80.0  # a scan line this close to a stretch of the statement belongs to it
+_SAME_LINE_FLOOR = 85.0       # a second read must still be the line the first read saw
+_FIELD_LINE_FLOOR = 60.0      # the scan line a short field was most likely read from
+_LINE_PITCH = 1.3             # line pitch over line height, when no two detected lines are adjacent
+_MAX_MISSING = 4              # more dropped lines than this between two found ones: not one block
+
+
+def _rect(line: OcrLine) -> tuple[float, float, float, float]:
+    xs = [x for x, _y in line.box or ()]
+    ys = [y for _x, y in line.box or ()]
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def reread_statement(
+    image: bytes, lines: list[OcrLine], reference: str, *, background: bool,
+    reread: _Rereader | None = None,
+) -> list[OcrLine]:
+    """When the scan located the warning but does not contain it exactly, read
+    the statement's lines again one strip at a time: each located line whose
+    text is not a stretch of the statement, and each line-sized gap between two
+    located lines, where the detector dropped one.
+
+    All or nothing. The second read replaces the first only when every strip
+    came back as a stretch of the statement and the assembled read then
+    contains the statement exactly; otherwise the first read is returned
+    untouched, so a held finding's note still describes one read. A line is
+    only replaced by a strip that still resembles it, and a changed word on the
+    label reads back changed, so this cannot turn an altered statement into a
+    confirmed one.
+    """
+    if corroborates_exactly(reference, lines):
+        return lines
+    target = squash(reference)
+    members = [
+        index for index, line in enumerate(lines)
+        if line.box and not line.rotation and len(squash(line.text)) >= _STATEMENT_LINE_MIN
+        and fuzz.partial_ratio(squash(line.text), target) >= _STATEMENT_LINE_FLOOR
+    ]
+    if len(members) < 2:
+        return lines
+    rects = {index: _rect(lines[index]) for index in members}
+    members.sort(key=lambda index: rects[index][1])
+    line_height = median(rects[index][3] - rects[index][1] for index in members)
+    left = min(rects[index][0] for index in members)
+    right = max(rects[index][2] for index in members)
+    pairs = list(zip(members, members[1:]))
+    adjacent = [rects[b][1] - rects[a][1] for a, b in pairs if rects[b][1] - rects[a][3] < 0.6 * line_height]
+    pitch = median(adjacent) if adjacent else _LINE_PITCH * line_height
+
+    # (index of the line to replace or to insert after, is a gap, strip box)
+    requests: list[tuple[int, bool, tuple[int, int, int, int]]] = []
+    for index in members:
+        if squash(lines[index].text) not in target:
+            x0, y0, x1, y1 = rects[index]
+            requests.append((index, False, (int(x0) - _REREAD_MARGIN, int(y0) - _REREAD_MARGIN,
+                                            int(x1) + _REREAD_MARGIN, int(y1) + _REREAD_MARGIN)))
+    for above, below in pairs:
+        top, bottom = rects[above][3], rects[below][1]
+        missing = round((rects[below][1] - rects[above][1]) / pitch) - 1
+        if missing < 1 or bottom - top < 0.6 * line_height:
+            continue
+        if missing > _MAX_MISSING:
+            return lines
+        step = (bottom - top) / missing
+        for nth in range(missing):
+            # A dropped line can run past the right edge of the lines that were
+            # found; to the left is another column's text on some layouts.
+            requests.append((above, True, (int(left) - _REREAD_MARGIN, int(top + nth * step),
+                                           int(right + 3 * line_height), int(top + (nth + 1) * step))))
+    if not requests:
+        return lines
+
+    answers = (reread or reread_boxes)(image, [box for _index, _gap, box in requests], background=background)
+    replaced = list(lines)
+    inserted: dict[int, list[OcrLine]] = {}
+    for (index, is_gap, _box), answer in zip(requests, answers):
+        if answer is None or answer.confidence < _REREAD_CONFIDENCE:
+            return lines
+        piece = squash(answer.text)
+        if len(piece) < _STATEMENT_LINE_MIN or piece not in target:
+            return lines
+        if is_gap:
+            inserted.setdefault(index, []).append(answer)
+        elif fuzz.ratio(squash(lines[index].text), piece) < _SAME_LINE_FLOOR:
+            return lines
+        else:
+            # The first read's box stays: it is the tight one the typography
+            # check measures.
+            replaced[index] = dataclasses.replace(lines[index], text=answer.text, confidence=answer.confidence)
+    out: list[OcrLine] = []
+    for index, line in enumerate(replaced):
+        out.append(line)
+        out.extend(inserted.get(index, ()))
+    return out if corroborates_exactly(reference, out) else lines
+
+
+def reread_fields(
+    image: bytes, lines: list[OcrLine], extraction: Extraction, *, background: bool,
+    reread: _Rereader | None = None,
+) -> list[OcrLine]:
+    """For each short field the scan did not corroborate, read again the one
+    scan line it most resembles, and keep the second read only if the field is
+    corroborated with it. A second read that still disagrees with the reader
+    changes nothing, and the finding stays held."""
+    if not ocr_is_alive(lines):
+        return lines
+    pending = sorted(unconfirmed_fields(extraction, lines) - {"government_warning"})
+    requests: list[tuple[str, int, tuple[int, int, int, int]]] = []
+    for name in pending:
+        field = getattr(extraction, name)
+        quote = squash(field.verbatim or field.value or "")
+        candidates = [
+            (fuzz.ratio(quote, squash(line.text)), index) for index, line in enumerate(lines)
+            if line.box and not line.rotation and len(squash(line.text)) >= 3
+        ]
+        if len(quote) < 3 or not candidates:
+            continue
+        score, index = max(candidates)
+        if score < _FIELD_LINE_FLOOR:
+            continue
+        x0, y0, x1, y1 = _rect(lines[index])
+        requests.append((name, index, (int(x0) - _REREAD_MARGIN, int(y0) - _REREAD_MARGIN,
+                                       int(x1) + _REREAD_MARGIN, int(y1) + _REREAD_MARGIN)))
+    if not requests:
+        return lines
+    answers = (reread or reread_boxes)(image, [box for _name, _index, box in requests], background=background)
+    for (name, index, _box), answer in zip(requests, answers):
+        if answer is None or answer.confidence < _REREAD_CONFIDENCE:
+            continue
+        if fuzz.ratio(squash(lines[index].text), squash(answer.text)) < _SAME_LINE_FLOOR:
+            continue
+        candidate = list(lines)
+        candidate[index] = dataclasses.replace(lines[index], text=answer.text, confidence=answer.confidence)
+        if name not in unconfirmed_fields(extraction, candidate):
+            lines = candidate
+    return lines
+
+
+def _second_look(image: bytes, lines: list[OcrLine], extraction: Extraction, *, background: bool) -> list[OcrLine]:
+    """Both second looks, never fatal: a strip read that fails leaves the first
+    read standing, which is where the check was before it."""
+    try:
+        reference = _mandated_warning(load_rulebook())
+        if reference and (extraction.government_warning.verbatim or "").strip():
+            lines = reread_statement(image, lines, reference, background=background)
+        return reread_fields(image, lines, extraction, background=background)
+    except Exception:
+        logger.exception("Second look at unconfirmed scan lines failed; keeping the first read")
+        return lines
+
+
 def check_label(
     image: bytes,
     application: Application,
@@ -271,6 +444,10 @@ def check_label(
         # wait=False so an OCR failure reports immediately instead of holding the
         # page for the vision call's timeout; the stray call finishes on its own.
         pool.shutdown(wait=False)
+
+    t0 = time.perf_counter()
+    ocr_lines = _second_look(image, ocr_lines, extraction, background=background)
+    timings["ocr"] += time.perf_counter() - t0
 
     report = verify(extraction, application, load_rulebook(), image=image, ocr_lines=ocr_lines)
     # One INFO line per completed check, so a slow check is attributable to its

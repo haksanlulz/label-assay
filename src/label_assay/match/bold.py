@@ -128,6 +128,62 @@ def measure_strokes(gray) -> _Strokes | None:
     return _Strokes(stroke_px=stroke, cap_px=cap)
 
 
+# A blank run of columns is a word gap when it is this many times the line's
+# typical blank run (the gaps between letters) and at least this share of the
+# line's height. Measured on the generated corpus: letter gaps run 3 to 7 px
+# and word gaps 8 to 19 px on lines 24 to 35 px tall, proportional and
+# typewriter faces alike.
+_WORD_GAP_OVER_TYPICAL = 1.6
+_WORD_GAP_MIN_HEIGHT_SHARE = 0.15
+# The printed gap is trusted only this far from the character-count estimate.
+_SPLIT_RANGE = (0.6, 1.8)
+
+
+def heading_split(line_gray, estimate: int) -> int:
+    """Where the two heading words end on their line, in pixels from the
+    crop's left edge: the middle of the second word gap, the one after
+    "WARNING:".
+
+    ``estimate`` is the heading's share of the line by character count. It
+    lands inside a bold heading, whose capitals are wider than the body's
+    letters, and then the "body" crop holds the heading's last letters and the
+    two crops measure nearly alike: bold headings read 1.26 to 1.30 against a
+    1.30 bar. The printed gap puts the cut where the heading ends. A wrong cut
+    in either direction mixes the two weights and pulls the ratio toward 1, so
+    it can cost a clearance but cannot make a regular heading look bold. With
+    fewer than two word gaps, or a gap far from the estimate, the estimate is
+    kept.
+    """
+    import cv2
+
+    if line_gray is None or line_gray.size == 0 or min(line_gray.shape[:2]) < 4:
+        return estimate
+    _thr, binary = cv2.threshold(line_gray, 0, 255, cv2.THRESH_BINARY_INV | cv2.THRESH_OTSU)
+    if (binary > 0).mean() > 0.5:
+        binary = cv2.bitwise_not(binary)
+    inked = (binary > 0).any(axis=0)
+    runs: list[tuple[int, int]] = []
+    start = None
+    for x, on in enumerate(inked):
+        if not on and start is None:
+            start = x
+        elif on and start is not None:
+            if start > 0:  # the margin before the first letter is not a gap
+                runs.append((start, x))
+            start = None
+    widths = [end - begin for begin, end in runs if end - begin >= 2]
+    if not widths:
+        return estimate
+    floor = max(_WORD_GAP_OVER_TYPICAL * median(widths), _WORD_GAP_MIN_HEIGHT_SHARE * line_gray.shape[0])
+    gaps = [(begin, end) for begin, end in runs if end - begin >= floor]
+    if len(gaps) < 2:
+        return estimate
+    split = (gaps[1][0] + gaps[1][1]) // 2
+    if not _SPLIT_RANGE[0] * estimate <= split <= _SPLIT_RANGE[1] * estimate:
+        return estimate
+    return split
+
+
 def _box_crop(gray, box):
     xs = [p[0] for p in box]
     ys = [p[1] for p in box]
@@ -279,7 +335,7 @@ def check_warning_bold(image: bytes, ocr_lines) -> BoldFinding:
         if ratio is not None:
             detail += f" Measured across lines, size-normalized: ratio {ratio:.2f}."
         return BoldFinding(BoldVerdict.REVIEW, detail, ratio)
-    split = x0 + int((x1 - x0) * (match.end() / len(line.text)))
+    split = x0 + heading_split(gray[y0:y1, x0:x1], int((x1 - x0) * (match.end() / len(line.text))))
 
     head, body = gray[y0:y1, x0:split], gray[y0:y1, split:x1]
     if head.size == 0 or body.size == 0 or (x1 - split) < 10:
