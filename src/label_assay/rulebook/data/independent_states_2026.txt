@@ -1,0 +1,208 @@
+# Country names an imported label may use to mark its country of origin
+# (19 CFR 134.11: the English name of the country). Source: U.S. Department
+# of State, Bureau of Intelligence and Research, Office of The Geographer and
+# Global Issues, "Independent States in the World", fact sheet dated
+# August 11, 2026 (page last modified 2026-12-07; 197 independent states plus
+# Taiwan, listed separately), https://www.state.gov/independent-states-in-the-world/,
+# fetched 2026-12-08. Each line: GENC code, then every name the source gives
+# for that state, tab-separated (short form as listed, long form, and for TR
+# the forms in the source's note 5). Generated from the fetched page; do not
+# edit by hand.
+AF	Afghanistan	Islamic Republic of Afghanistan
+AL	Albania	Republic of Albania
+DZ	Algeria	People’s Democratic Republic of Algeria
+AD	Andorra	Principality of Andorra
+AO	Angola	Republic of Angola
+AG	Antigua and Barbuda
+AR	Argentina	Argentine Republic
+AM	Armenia	Republic of Armenia
+AU	Australia	Commonwealth of Australia
+AT	Austria	Republic of Austria
+AZ	Azerbaijan	Republic of Azerbaijan
+BS	Bahamas, The	Commonwealth of The Bahamas
+BH	Bahrain	Kingdom of Bahrain
+BD	Bangladesh	People’s Republic of Bangladesh
+BB	Barbados
+BY	Belarus	Republic of Belarus
+BE	Belgium	Kingdom of Belgium
+BZ	Belize
+BJ	Benin	Republic of Benin
+BT	Bhutan	Kingdom of Bhutan
+BO	Bolivia	Plurinational State of Bolivia
+BA	Bosnia and Herzegovina
+BW	Botswana	Republic of Botswana
+BR	Brazil	Federative Republic of Brazil
+BN	Brunei	Brunei Darussalam
+BG	Bulgaria	Republic of Bulgaria
+BF	Burkina Faso
+MM	Burma	Union of Burma
+BI	Burundi	Republic of Burundi
+CV	Cabo Verde	Republic of Cabo Verde
+KH	Cambodia	Kingdom of Cambodia
+CM	Cameroon	Republic of Cameroon
+CA	Canada
+CF	Central African Republic
+TD	Chad	Republic of Chad
+CL	Chile	Republic of Chile
+CN	China	People’s Republic of China
+CO	Colombia	Republic of Colombia
+KM	Comoros	Union of the Comoros
+CG	Congo	Republic of the Congo
+CK	Cook Islands
+CR	Costa Rica	Republic of Costa Rica
+CI	Côte d’Ivoire	Republic of Côte d’Ivoire
+HR	Croatia	Republic of Croatia
+CU	Cuba	Republic of Cuba
+CY	Cyprus	Republic of Cyprus
+CZ	Czechia	Czech Republic
+CD	Democratic Republic of the Congo
+DK	Denmark	Kingdom of Denmark
+DJ	Djibouti	Republic of Djibouti
+DM	Dominica	Commonwealth of Dominica
+DO	Dominican Republic
+EC	Ecuador	Republic of Ecuador
+EG	Egypt	Arab Republic of Egypt
+SV	El Salvador	Republic of El Salvador
+GQ	Equatorial Guinea	Republic of Equatorial Guinea
+ER	Eritrea	State of Eritrea
+EE	Estonia	Republic of Estonia
+SZ	Eswatini	Kingdom of Eswatini
+ET	Ethiopia	Federal Democratic Republic of Ethiopia
+FJ	Fiji	Republic of Fiji
+FI	Finland	Republic of Finland
+FR	France	French Republic
+GA	Gabon	Gabonese Republic
+GM	Gambia, The	Republic of The Gambia
+GE	Georgia
+DE	Germany	Federal Republic of Germany
+GH	Ghana	Republic of Ghana
+GR	Greece	Hellenic Republic
+GD	Grenada
+GT	Guatemala	Republic of Guatemala
+GN	Guinea	Republic of Guinea
+GW	Guinea-Bissau	Republic of Guinea-Bissau
+GY	Guyana	Co-operative Republic of Guyana
+HT	Haiti	Republic of Haiti
+VA	Holy See
+HN	Honduras	Republic of Honduras
+HU	Hungary
+IS	Iceland
+IN	India	Republic of India
+ID	Indonesia	Republic of Indonesia
+IR	Iran	Islamic Republic of Iran
+IQ	Iraq	Republic of Iraq
+IE	Ireland
+IL	Israel	State of Israel
+IT	Italy	Italian Republic
+JM	Jamaica
+JP	Japan
+JO	Jordan	Hashemite Kingdom of Jordan
+KZ	Kazakhstan	Republic of Kazakhstan
+KE	Kenya	Republic of Kenya
+KI	Kiribati	Republic of Kiribati
+KP	Korea, North	Democratic People’s Republic of Korea
+KR	Korea, South	Republic of Korea
+XK	Kosovo	Republic of Kosovo
+KW	Kuwait	State of Kuwait
+KG	Kyrgyzstan	Kyrgyz Republic
+LA	Laos	Lao People’s Democratic Republic
+LV	Latvia	Republic of Latvia
+LB	Lebanon	Lebanese Republic
+LS	Lesotho	Kingdom of Lesotho
+LR	Liberia	Republic of Liberia
+LY	Libya	State of Libya
+LI	Liechtenstein	Principality of Liechtenstein
+LT	Lithuania	Republic of Lithuania
+LU	Luxembourg	Grand Duchy of Luxembourg
+MG	Madagascar	Republic of Madagascar
+MW	Malawi	Republic of Malawi
+MY	Malaysia
+MV	Maldives	Republic of Maldives
+ML	Mali	Republic of Mali
+MT	Malta	Republic of Malta
+MH	Marshall Islands	Republic of the Marshall Islands
+MR	Mauritania	Islamic Republic of Mauritania
+MU	Mauritius	Republic of Mauritius
+MX	Mexico	United Mexican States
+FM	Micronesia, Federated States of	Federated States of Micronesia
+MD	Moldova	Republic of Moldova
+MC	Monaco	Principality of Monaco
+MN	Mongolia
+ME	Montenegro
+MA	Morocco	Kingdom of Morocco
+MZ	Mozambique	Republic of Mozambique
+NA	Namibia	Republic of Namibia
+NR	Naoero	Republic of Naoero
+NP	Nepal
+NL	Netherlands	Kingdom of the Netherlands
+NZ	New Zealand
+NI	Nicaragua	Republic of Nicaragua
+NE	Niger	Republic of Niger
+NG	Nigeria	Federal Republic of Nigeria
+NU	Niue
+MK	North Macedonia	Republic of North Macedonia
+NO	Norway	Kingdom of Norway
+OM	Oman	Sultanate of Oman
+PK	Pakistan	Islamic Republic of Pakistan
+PW	Palau	Republic of Palau
+PA	Panama	Republic of Panama
+PG	Papua New Guinea	Independent State of Papua New Guinea
+PY	Paraguay	Republic of Paraguay
+PE	Peru	Republic of Peru
+PH	Philippines	Republic of the Philippines
+PL	Poland	Republic of Poland
+PT	Portugal	Portuguese Republic
+QA	Qatar	State of Qatar
+RO	Romania
+RU	Russia	Russian Federation
+RW	Rwanda	Republic of Rwanda
+KN	Saint Kitts and Nevis	Federation of Saint Kitts and Nevis
+LC	Saint Lucia
+VC	Saint Vincent and the Grenadines
+WS	Samoa	Independent State of Samoa
+SM	San Marino	Republic of San Marino
+ST	Sao Tome and Principe	Democratic Republic of Sao Tome and Principe
+SA	Saudi Arabia	Kingdom of Saudi Arabia
+SN	Senegal	Republic of Senegal
+RS	Serbia	Republic of Serbia
+SC	Seychelles	Republic of Seychelles
+SL	Sierra Leone	Republic of Sierra Leone
+SG	Singapore	Republic of Singapore
+SK	Slovakia	Slovak Republic
+SI	Slovenia	Republic of Slovenia
+SB	Solomon Islands
+SO	Somalia	Federal Republic of Somalia
+ZA	South Africa	Republic of South Africa
+SS	South Sudan	Republic of South Sudan
+ES	Spain	Kingdom of Spain
+LK	Sri Lanka	Democratic Socialist Republic of Sri Lanka
+SD	Sudan	Republic of the Sudan
+SR	Suriname	Republic of Suriname
+SE	Sweden	Kingdom of Sweden
+CH	Switzerland	Swiss Confederation
+SY	Syria	Syrian Arab Republic
+TJ	Tajikistan	Republic of Tajikistan
+TZ	Tanzania	United Republic of Tanzania
+TH	Thailand	Kingdom of Thailand
+TL	Timor-Leste	Democratic Republic of Timor-Leste
+TG	Togo	Togolese Republic
+TO	Tonga	Kingdom of Tonga
+TT	Trinidad and Tobago	Republic of Trinidad and Tobago
+TN	Tunisia	Republic of Tunisia
+TR	Turkey	Republic of Turkey	Türkiye	Republic of Türkiye
+TM	Turkmenistan
+TV	Tuvalu
+UG	Uganda	Republic of Uganda
+UA	Ukraine
+AE	United Arab Emirates
+GB	United Kingdom	United Kingdom of Great Britain and Northern Ireland
+US	United States	United States of America
+UY	Uruguay	Oriental Republic of Uruguay
+UZ	Uzbekistan	Republic of Uzbekistan
+VU	Vanuatu	Republic of Vanuatu
+VE	Venezuela	Bolivarian Republic of Venezuela
+VN	Vietnam	Socialist Republic of Vietnam
+YE	Yemen	Republic of Yemen
+ZM	Zambia	Republic of Zambia
+ZW	Zimbabwe	Republic of Zimbabwe
+TW	Taiwan

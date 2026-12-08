@@ -212,3 +212,27 @@ def test_the_importer_phrase_is_followed_by_a_name(address, expected):
     got = verdict_of("name_address_phrase", source="imported", country="Product of France", origin="France",
                      name_address=address)
     assert got is expected
+
+
+# --- country of origin with no origin filed --------------------------------------------
+
+
+@pytest.mark.parametrize("country, expected", [
+    ("Product of unknown", Verdict.NEEDS_REVIEW),
+    ("Product of Atlantis", Verdict.NEEDS_REVIEW),
+    ("Product of France", Verdict.PASS),
+    ("Product of the Republic of Korea", Verdict.PASS),
+    ("Product of Cote d'Ivoire", Verdict.PASS),
+    ("Product of Türkiye", Verdict.PASS),
+    ("Product of Nigeria", Verdict.PASS),
+])
+def test_with_no_origin_filed_the_country_read_must_be_a_listed_state(country, expected):
+    # 19 CFR 134.11: the English name of the country. With nothing filed to
+    # compare against, only a name on the State Department list passes.
+    got = verdict_of("country_of_origin_stated", source="imported", country=country, origin="")
+    assert got is expected
+
+
+def test_a_filed_origin_still_decides_when_present():
+    got = verdict_of("country_of_origin_stated", source="imported", country="Product of Scotland", origin="Scotland")
+    assert got is Verdict.PASS

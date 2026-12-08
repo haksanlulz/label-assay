@@ -18,7 +18,10 @@ into the container.
 from __future__ import annotations
 
 import re
+import unicodedata
 from decimal import Decimal
+from functools import lru_cache
+from importlib import resources
 
 from label_assay.domain.models import Finding, Verdict
 from label_assay.extract.base import ExtractedField
@@ -527,7 +530,33 @@ def match_country_of_origin(rule: Rule, ctx: VerifyContext) -> Finding | None:
     filed = ctx.application.origin.strip()
     if filed and f" {_canon(filed)} " not in f" {_canon(read)} ":
         return _f(rule, ctx, Verdict.NEEDS_REVIEW, f"The label reads \"{read}\" but the application files \"{filed}\"; check.")
+    if not filed and not _names_a_listed_state(read):
+        return _f(rule, ctx, Verdict.NEEDS_REVIEW,
+                  f"The label reads \"{read}\", which names no country on the State Department's list of "
+                  "independent states, and the application files no origin to compare; check.")
     return _f(rule, ctx, Verdict.PASS, f"Country of origin read: \"{read}\".")
+
+
+def _fold(text: str) -> str:
+    # Diacritics dropped, any other mark (a curly apostrophe included) read as a space.
+    plain = "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c))
+    return " ".join(re.sub(r"[^a-z0-9]+", " ", plain.lower()).split())
+
+
+@lru_cache(maxsize=1)
+def _state_names() -> tuple[str, ...]:
+    """Every name the State Department list gives for a state, folded."""
+    path = resources.files("label_assay.rulebook") / "data" / "independent_states_2026.txt"
+    names = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.strip() and not line.startswith("#"):
+            names += [_fold(name) for name in line.split("\t")[1:]]
+    return tuple(name for name in names if name)
+
+
+def _names_a_listed_state(text: str) -> bool:
+    folded = f" {_fold(text)} "
+    return any(f" {name} " in folded for name in _state_names())
 
 
 MATCHERS = {
