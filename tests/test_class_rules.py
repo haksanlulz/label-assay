@@ -239,7 +239,8 @@ def test_2i_state():
     assert verdict("name_address_city_state", name_address="Bottled by X, Bardstown, KY 40004") is Verdict.PASS
     assert verdict("name_address_city_state", name_address="Bottled by X, San Juan, PR") is Verdict.PASS
     assert verdict("name_address_city_state", name_address="Bottled by X, Bardstown") is Verdict.NEEDS_REVIEW
-    assert verdict("name_address_city_state", name_address="Bottled by Oregon Trail Co, Paris") is Verdict.PASS
+    # "Oregon" is in the bottler's name, not its address: no State is given.
+    assert verdict("name_address_city_state", name_address="Bottled by Oregon Trail Co, Paris") is Verdict.NEEDS_REVIEW
     assert verdict("name_address_city_state", name_address="Bottled IN Paris OR nowhere") is Verdict.NEEDS_REVIEW
 
 

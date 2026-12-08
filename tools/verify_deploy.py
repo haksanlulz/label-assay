@@ -87,12 +87,16 @@ def upload_refusal_problems(status_code: int) -> list[str]:
     return [f"POST /check with an upload returned {status_code} on the replay demo, expected 403"]
 
 
-def compliant_samples(pack: Path) -> list[tuple[str, str]]:
-    """(id, title) of the demo pack's compliant samples, from this tree's pack."""
+def compliant_samples(pack: Path) -> list[tuple[str, str, str]]:
+    """(id, title, beverage class) of the demo pack's compliant samples, from
+    this tree's pack. The class picks the citations the result must carry."""
     import json
 
+    from label_assay.verify.classes import infer_beverage_class
+
     manifest = json.loads((pack / "samples.json").read_text(encoding="utf-8"))
-    return [(row["id"], row["title"]) for row in manifest["samples"] if row["title"].startswith("Compliant")]
+    return [(row["id"], row["title"], infer_beverage_class(row["application"]["class_type"]))
+            for row in manifest["samples"] if row["title"].startswith("Compliant")]
 
 
 def sample_problems(status_code: int) -> list[str]:
@@ -125,7 +129,7 @@ def page_findings(page: str) -> list[tuple[str, str]]:
     return [(m.group(1), m.group(2).strip()) for m in _FINDING_RE.finditer(page)]
 
 
-def check_problems(status_code: int, page: str) -> list[str]:
+def check_problems(status_code: int, page: str, *, beverage: str = "spirits") -> list[str]:
     """Judge the live check per finding, not by the overall verdict alone.
 
     The probe label discriminates the comparator (capitals body, 27 CFR 16.21
@@ -152,7 +156,7 @@ def check_problems(status_code: int, page: str) -> list[str]:
         )
     # Every rule must have produced a finding: a rule that silently stopped
     # running leaves a page that still reads as passing.
-    for cite in _EXPECTED_CITATIONS:
+    for cite in _EXPECTED_CITATIONS[beverage]:
         if cite != "16.21" and not any(cite in found for _verdict, found in findings):
             problems.append(f"no 27 CFR {cite} finding on the result page; the rule did not run")
     for verdict, cite in findings:
@@ -171,7 +175,13 @@ def check_problems(status_code: int, page: str) -> list[str]:
     return problems
 
 
-_EXPECTED_CITATIONS = ("16.21", "16.22", "5.64", "5.65")
+# The warning rules, then the brand name and alcohol content rules, each cited
+# from the part for its class (the rulebook's per-class citations).
+_EXPECTED_CITATIONS = {
+    "spirits": ("16.21", "16.22", "5.64", "5.65"),
+    "wine": ("16.21", "16.22", "4.33", "4.36"),
+    "malt": ("16.21", "16.22", "7.64", "7.65"),
+}
 
 # The README's target for one label. Enforced on the instance's own measurement,
 # which leaves the network between this machine and the host out of it.
@@ -268,9 +278,10 @@ def main() -> int:
                 refused = client.post("/check", files={"image": ("probe.png", b"x", "image/png")},
                                       data={"brand_name": "x", "class_type": "x"})
                 problems += upload_refusal_problems(refused.status_code)
-                for sample_id, title in compliant_samples(REPO / "demo" / "replay"):
+                for sample_id, title, beverage in compliant_samples(REPO / "demo" / "replay"):
                     response = client.post("/check/sample", data={"sample_id": sample_id}, timeout=args.timeout)
-                    problems += [f"{title}: {p}" for p in check_problems(response.status_code, response.text)]
+                    problems += [f"{title}: {p}"
+                                 for p in check_problems(response.status_code, response.text, beverage=beverage)]
                     if response.status_code == 200:
                         problems += timing_problems(server_elapsed(response.text), args.max_seconds or None)
                     print(f"  demo sample {sample_id} ({title}): {page_verdict(response.text)}")

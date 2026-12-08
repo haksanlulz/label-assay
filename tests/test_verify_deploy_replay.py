@@ -35,4 +35,4 @@ def test_the_compliant_samples_are_the_ones_probed() -> None:
     pack = Path(__file__).resolve().parents[1] / "demo" / "replay"
     probes = verify_deploy.compliant_samples(pack)
     assert probes, "the committed demo pack has no compliant sample"
-    assert all(title.startswith("Compliant") for _id, title in probes)
+    assert all(title.startswith("Compliant") for _id, title, _beverage in probes)

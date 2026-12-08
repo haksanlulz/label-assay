@@ -90,6 +90,31 @@ def test_pass_page_is_clean() -> None:
     assert verify_deploy.check_problems(200, page) == []
 
 
+def _finding(verdict: str, cite: str) -> str:
+    return (f'<li class="finding finding--{verdict}"><div class="finding__head"><span class="badge badge--{verdict}">x'
+            f'</span><span class="finding__cite">27 CFR {cite}</span></div><p class="finding__detail">d</p></li>')
+
+
+@pytest.mark.parametrize("beverage,brand,alcohol", [("wine", "4.33(a)", "4.36(a)"), ("malt", "7.64(a)", "7.65(a)"),
+                                                    ("spirits", "5.64(a)", "5.65(a)")])
+def test_a_compliant_sample_is_judged_by_its_own_class_citations(beverage, brand, alcohol) -> None:
+    page = ('<div class="alert alert--pass"></div>' + _finding("pass", "16.21") + _finding("pass", "16.22(a)(2)")
+            + _finding("pass", brand) + _finding("pass", alcohol))
+    assert verify_deploy.check_problems(200, page, beverage=beverage) == []
+
+
+def test_a_wine_sample_missing_its_brand_rule_is_reported() -> None:
+    page = ('<div class="alert alert--pass"></div>' + _finding("pass", "16.21") + _finding("pass", "16.22(a)(2)")
+            + _finding("pass", "4.36(a)"))
+    problems = verify_deploy.check_problems(200, page, beverage="wine")
+    assert any("4.33" in p for p in problems)
+
+
+def test_compliant_samples_carry_their_class() -> None:
+    samples = verify_deploy.compliant_samples(verify_deploy.REPO / "demo" / "replay")
+    assert {beverage for _id, _title, beverage in samples} == {"spirits", "wine", "malt"}
+
+
 def test_bold_abstention_on_own_line_layout_is_accepted() -> None:
     # The bold check may legitimately route heading-own-line renders to a
     # person; that is designed abstention, not deploy drift.

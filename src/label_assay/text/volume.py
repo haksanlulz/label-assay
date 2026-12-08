@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from fractions import Fraction
 from math import gcd
 
@@ -46,16 +46,25 @@ PINTS_PER_QUART = 2
 QUARTS_PER_GALLON = 4
 FL_OZ_PER_QUART = FL_OZ_PER_PINT * PINTS_PER_QUART
 FL_OZ_PER_GALLON = FL_OZ_PER_QUART * QUARTS_PER_GALLON
+# NIST Handbook 44 (2026), Appendix C, p. C-16: 1 fluid ounce = 29.573 53 mL.
+ML_PER_FL_OZ = Decimal("29.57353")
+# 27 CFR 4.37(b)(2)-(3): under 100 fluid ounces to the nearest tenth, from 100
+# up to the nearest whole fluid ounce.
+WINE_WHOLE_FL_OZ_FROM = Decimal(100)
 
-_NUMBER = r"\d+(?:[.,]\d+)?"
+# A number, or a decimal with no leading digit (".80 L").
+_NUMBER = r"(?:\d+(?:[.,]\d+)?|[.,]\d+)"
+# The lookbehind also refuses a slash, so the "2" of "1/2 L" is not a volume.
 _METRIC = re.compile(
-    rf"(?<![\d.,])(?P<n>{_NUMBER})\s*"
+    rf"(?<![\d.,/])(?P<n>{_NUMBER})\s*"
     r"(?P<unit>ml|milliliters?|millilitres?|cl|centiliters?|centilitres?|l|liters?|litres?)\.?(?![a-z])",
     re.IGNORECASE,
 )
 _METRIC_FACTOR = {"ml": 1, "cl": 10, "l": 1000}
-# A whole number, a decimal, a fraction "3/4", or a mixed number "1 1/2".
-_AMOUNT = r"(?:\d+\s+\d+/\d+|\d+/\d+|\d+(?:\.\d+)?)"
+# A whole number, a decimal, a fraction "3/4", or a mixed number "1 1/2". A
+# fraction's denominator is never zero.
+_DENOMINATOR = r"0*[1-9]\d*"
+_AMOUNT = rf"(?:\d+\s+\d+/{_DENOMINATOR}|\d+/{_DENOMINATOR}|\d+(?:\.\d+)?)"
 _US = re.compile(
     rf"(?<![\d./])(?P<n>{_AMOUNT})\s*"
     r"(?P<unit>fl\.?\s*oz|fluid\s+ounces?|ounces?|oz|pints?|pt|quarts?|qt|gallons?|gal)\.?(?![a-z])",
@@ -88,12 +97,23 @@ class UsPart:
     amount: Fraction
     unit: str           # fl_oz | pint | quart | gallon
     written: str        # the amount as printed, for the lowest-terms check
+    # "OZ" or "ounces" with no "fluid": counted as fluid ounces, but the label
+    # may mean weight, so a check that needs fluid ounces holds it for a person.
+    bare_ounces: bool = False
 
 
 @dataclass(frozen=True)
 class NetContents:
     metric_ml: tuple[Decimal, ...]
     us_parts: tuple[UsPart, ...]
+    # The unit each metric volume was printed in, in the same order: ml, cl or l.
+    metric_units: tuple[str, ...] = ()
+
+    @property
+    def stated_ml(self) -> tuple[Decimal, ...]:
+        """The volumes printed in liters or milliliters. Centiliters may only
+        accompany one of these (27 CFR 5.70(a))."""
+        return tuple(ml for ml, unit in zip(self.metric_ml, self.metric_units) if unit != "cl")
 
     @property
     def us_fl_oz(self) -> Fraction | None:
@@ -111,23 +131,26 @@ def _fraction(text: str) -> Fraction:
 def parse_net_contents(text: str | None) -> NetContents:
     """Every metric volume and every U.S. measure in a net contents statement."""
     text = text or ""
-    metric = tuple(
-        Decimal(m.group("n").replace(",", ".")) * _METRIC_FACTOR[_metric_unit(m.group("unit"))]
-        for m in _METRIC.finditer(text)
-    )
+    metric = [(Decimal(m.group("n").replace(",", ".")), _metric_unit(m.group("unit")))
+              for m in _METRIC.finditer(text)]
     us = tuple(
-        UsPart(_fraction(m.group("n")), _us_unit(m.group("unit")), m.group("n"))
+        UsPart(_fraction(m.group("n")), _us_unit(m.group("unit")), m.group("n"),
+               bare_ounces=m.group("unit").lower().startswith(("ou", "oz")))
         for m in _US.finditer(text)
     )
-    return NetContents(metric_ml=metric, us_parts=us)
+    return NetContents(metric_ml=tuple(n * _METRIC_FACTOR[unit] for n, unit in metric), us_parts=us,
+                       metric_units=tuple(unit for _n, unit in metric))
 
 
-def us_equivalent_fl_oz(net: NetContents) -> Decimal | None:
-    """The fluid-ounce figure printed beside a metric volume, as printed."""
-    for part in net.us_parts:
-        if part.unit == "fl_oz":
-            return Decimal(part.written) if "/" not in part.written else None
-    return None
+def wine_us_equivalent(ml: Decimal) -> Decimal:
+    """The U.S. equivalent of a wine volume as 4.37(b) prescribes it: table 1
+    for its sizes, otherwise computed, to the tenth under 100 fluid ounces and
+    to the whole ounce from 100 up."""
+    if ml in WINE_US_EQUIVALENT_FL_OZ:
+        return WINE_US_EQUIVALENT_FL_OZ[ml]
+    fl_oz = ml / ML_PER_FL_OZ
+    step = Decimal(1) if fl_oz >= WINE_WHOLE_FL_OZ_FROM else Decimal("0.1")
+    return fl_oz.quantize(step, rounding=ROUND_HALF_UP)
 
 
 def _lowest_terms(part: UsPart) -> bool:

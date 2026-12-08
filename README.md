@@ -31,7 +31,7 @@ Each rule cites the section for the label's class. The class comes from the clas
 | Alcohol content internally consistent (proof = 2 × ABV) | 5.65(b)(1)(i), 5.1 | — | — |
 | Alcohol content stated | 5.65(a) | 4.36(a) | 7.65(a) |
 | Alcohol statement in an allowed form | 5.65(b)(2)-(3) | 4.36(b) | 7.65(b)(3)-(4) |
-| Wine alcohol range within its limit | — | 4.36(b)(2) | — |
+| Wine alcohol range within its limit, not straddling a class or tax grade limit | — | 4.36(b)(2), (c); 26 U.S.C. 5041(b) | — |
 | Table or light wine within 14% | — | 4.21(a)(5), 4.21(e)(6), 4.36(c) | — |
 | Malt alcohol to the nearest tenth | — | — | 7.65(b)(2) |
 | "Low alcohol" / "reduced alcohol" under 2.5% | — | — | 7.65(d) |
@@ -40,14 +40,14 @@ Each rule cites the section for the label's class. The class comes from the clas
 | Size is an authorized standard of fill | 5.203(a) | 4.72, 4.70(b) | — |
 | Net contents in the required units | 5.70(a) | 4.37(a) | 7.70(a), (c) |
 | Malt net contents in the prescribed form (pints, quarts, gallons) | — | — | 7.70(a)-(b) |
-| Wine U.S. equivalent matches the table | — | 4.37(b)(1) | — |
+| Wine U.S. equivalent is correct (fluid ounces, table or computed) | — | 4.37(b) | — |
 | Name and address stated | 5.63(b)(1) | 4.32(b)(1) | 7.63(a)(4) |
 | Name and address carries the required phrase | 5.66(b), 5.68(b) | 4.35(a)(1), 4.35(b)(1)(i) | 7.66(d), 7.68(b) |
 | Address gives a city and State | 5.66(d)(1), 5.68(b)(2) | 4.35(c) | 7.66(c), 7.68(b)(2) |
 | Name matches the applicant | 5.66(g), 5.68(e) | 4.35(d) | 7.66(h) |
 | Imported product names its country of origin | 5.69; 19 CFR 134.11 | 4.35(e); 19 CFR 134.11 | 7.69; 19 CFR 134.11 |
 
-All citations are 27 CFR unless marked. Values come from eCFR (and 19 CFR 134.11 for country of origin). The pint, quart and gallon conversions in the malt form check come from NIST Handbook 44 (2026), Appendix C, pages C-6 and C-15. The State list is the 50 States, the District of Columbia and Puerto Rico ("State" in 27 CFR 4.10, 5.1 and 7.1), with the USPS Publication 28 two-letter codes. A rule that does not apply to a label (a range rule with no range printed, a country rule on a domestic product) produces no finding.
+All citations are 27 CFR unless marked. Values come from eCFR (and 19 CFR 134.11 for country of origin). The pint, quart and gallon conversions in the malt form check come from NIST Handbook 44 (2026), Appendix C, pages C-6 and C-15, and the milliliters in a fluid ounce (29.573 53) for the wine U.S. equivalent from page C-16. The still-wine tax grades (16%, 21%, 24%) a wine range may not straddle are 26 U.S.C. 5041(b)(1)-(3). The State list is the 50 States, the District of Columbia and Puerto Rico ("State" in 27 CFR 4.10, 5.1 and 7.1), with the USPS Publication 28 two-letter codes. A rule that does not apply to a label (a range rule with no range printed, a country rule on a domestic product) produces no finding.
 
 The alcohol check requests review when the extracted field contains conflicting readable ABV or proof values, an unreadable explicit alcohol-unit or proof claim, or a proof outside 0–200. Equivalent repeated values remain checkable, and `100% DE AGAVE` is not treated as ABV. These bounded patterns cover the supplied alcohol field; they are not an exhaustive OCR grammar and cannot establish that the readers included every statement printed elsewhere on the artwork.
 

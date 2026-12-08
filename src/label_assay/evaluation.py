@@ -144,6 +144,11 @@ def evaluate(raw: dict, *, verifier=verify) -> dict:
                 rule = by_rule[finding.rule_id]
                 if (finding.title, finding.citation) != (rule.title, rule.citation):
                     problems.append(f"{finding.rule_id}: title or legal citation changed")
+                if case.expected[finding.rule_id] == ABSENT:
+                    # A rule that should not have applied did: reported, not counted
+                    # in the confusion table, which has no "absent" column.
+                    problems.append(f"{finding.rule_id}: expected absent, got {actual}")
+                    continue
                 expected = Verdict(case.expected[finding.rule_id]).value
                 confusion[finding.rule_id][expected][actual] += 1
                 if actual != expected:

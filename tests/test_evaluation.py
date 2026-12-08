@@ -55,6 +55,19 @@ def test_changed_engine_output_fails_the_gate(mutation):
         assert any("citation" in error or "text differences" in error for error in result["errors"])
 
 
+def test_a_finding_on_a_rule_expected_absent_is_an_error_not_a_crash():
+    from label_assay.verify.engine import verify
+
+    def extra(*args, **kwargs):
+        report = verify(*args, **kwargs).model_copy(deep=True)
+        report.findings.append(report.findings[0].model_copy(update={"rule_id": "country_of_origin_stated"}))
+        return report
+
+    result = evaluate(load_manifest(MANIFEST), verifier=extra)
+    assert not result["passed"]
+    assert any("country_of_origin_stated: expected absent" in error for error in result["errors"])
+
+
 @pytest.mark.parametrize("mutation", ["empty", "duplicate", "missing", "unknown", "stale",
                                       "missing_evidence", "unknown_evidence"])
 def test_incomplete_or_stale_baseline_is_rejected(mutation):

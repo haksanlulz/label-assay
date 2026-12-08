@@ -78,7 +78,9 @@ rules:
     severity: fail
     description: >-
       A range statement may span at most 2 percentage points for wine over 14%
-      and at most 3 for wine at 14% or under.
+      and at most 3 for wine at 14% or under. A range may not straddle a class
+      or tax grade limit (4.36(c)): 14% for table and light wine, and for still
+      wine the tax grades of 26 U.S.C. 5041(b)(1)-(3) at 16%, 21% and 24%.
     match:
       strategy: wine_range
       field: alcohol_content
@@ -91,7 +93,8 @@ rules:
     description: >-
       Table wine and light wine have an alcohol content not over 14 percent by
       volume, and an alcohol statement must correctly indicate the class and
-      type. A label designated table or light wine that states more fails.
+      type. A label designated table or light wine that states more fails,
+      when the scan also shows "table" or "light"; otherwise it is held.
     match:
       strategy: table_wine_limit
       field: alcohol_content
@@ -104,8 +107,9 @@ rules:
     severity: fail
     description: >-
       At 0.5% alcohol by volume and over, a malt beverage's alcohol content is
-      stated to the nearest one-tenth of a percentage point. Two or more
-      decimal places fail.
+      stated to the nearest one-tenth of a percentage point, so two or more
+      decimal places fail. Under 0.5%, the nearest tenth or hundredth, so three
+      or more fail. A failure needs the scan to show the number as written.
     match:
       strategy: malt_precision
       field: alcohol_content
@@ -118,7 +122,7 @@ rules:
     description: >-
       "Low alcohol" and "reduced alcohol" may be used only on malt beverages
       under 2.5% alcohol by volume. Read in the brand, the class and type and
-      the alcohol statement.
+      the alcohol statement. A failure needs the scan to show the term.
     match:
       strategy: low_alcohol_term
       field: alcohol_content
@@ -162,8 +166,9 @@ rules:
     description: >-
       The metric size is one of the 25 authorized standards of fill (spirits
       5.203(a); wine 4.72(a)), or for wine 4 liters and up in even liters
-      (4.72(b)). Not applied to sake or to wine at 18 liters and over (4.70(b)).
-      Malt beverages have no standards of fill.
+      (4.72(b)). Every liter or milliliter volume printed is checked; two
+      different standard sizes are held. Not applied to sake or to wine at 18
+      liters and over (4.70(b)). Malt beverages have no standards of fill.
     match:
       strategy: standard_of_fill
       field: net_contents
@@ -175,9 +180,13 @@ rules:
     beverage_classes: [all]
     severity: fail
     description: >-
-      Spirits and wine state net contents in metric measure; U.S. measure alone
-      is held for a person. Malt beverages state U.S. measure, with metric only
-      in addition, so a malt label in metric alone fails.
+      Spirits and wine state net contents in liters or milliliters; U.S.
+      measure alone is held for a person, and centiliters alone fail (5.70(a)
+      allows them only in addition). Wine uses its standard's unit, milliliters
+      under one liter and liters from one liter up (4.37(a), 4.72). Malt
+      beverages state U.S. measure, with metric only in addition, so a malt
+      label in metric alone fails. A statement with no volume that can be read
+      is held.
     match:
       strategy: net_units
       field: net_contents
@@ -193,7 +202,8 @@ rules:
       pints and fluid ounces; between a quart and a gallon, fractions of a
       gallon or quarts, pints and fluid ounces; over a gallon, gallons and
       fractions; fractions in lowest terms. So "22 FL OZ" must read "1 PINT 6
-      FL OZ". Unit relations (16 fluid ounces to the pint, 2 pints to the
+      FL OZ". Ounces with no "fluid" are held, since they may be weight. Unit
+      relations (16 fluid ounces to the pint, 2 pints to the
       quart, 4 quarts to the gallon) from NIST Handbook 44, 2026 edition,
       Appendix C, pages C-6 and C-15.
     match:
@@ -201,14 +211,17 @@ rules:
       field: net_contents
 
   - id: wine_us_equivalent
-    title: "Wine U.S. Equivalent Matches the Table"
-    citation: 27 CFR 4.37(b)(1)
+    title: "Wine U.S. Equivalent Is Correct"
+    citation: 27 CFR 4.37(b)
     beverage_classes: [wine]
     severity: fail
     description: >-
-      When a wine shows the U.S. equivalent of a metric standard of fill, the
-      fluid ounces must be the figure in table 1 to 4.37(b)(1) (750 mL is 25.4
-      fl. oz.).
+      When a wine shows the U.S. equivalent of its metric volume, it is in
+      fluid ounces only, and every figure shown is the one 4.37(b) gives: table
+      1 for its sizes (750 mL is 25.4 fl. oz.), otherwise the volume to the
+      nearest tenth of a fluid ounce under 100 and to the whole ounce from 100
+      up (6 liters is 203 fl. oz.). One fluid ounce is 29.573 53 mL (NIST
+      Handbook 44, 2026 edition, Appendix C, page C-16).
     match:
       strategy: wine_us_equivalent
       field: net_contents
@@ -234,7 +247,8 @@ rules:
     beverage_classes: [all]
     severity: fail
     description: >-
-      Imported products: "imported by" or a similar appropriate phrase. Domestic
+      Imported products: "imported by" or a similar appropriate phrase
+      followed by a name; the word "imported" alone is not the phrase. Domestic
       spirits: a phrase such as "bottled by" or "distilled by" before the name.
       Domestic wine: "bottled by" or "packed by". Domestic malt: the phrase is
       optional. Missing is held for a person.
@@ -251,7 +265,9 @@ rules:
     description: >-
       The address gives the city and State (the 50 States, the District of
       Columbia and Puerto Rico, per the definitions in 4.10, 5.1 and 7.1; the
-      postal abbreviation may be used). Held when no State is read.
+      postal abbreviation may be used). The name after "bottled by" and the
+      like is not the city, so a State needs a city before it in the address.
+      Held when no city and State are read.
     match:
       strategy: city_state
       field: name_address

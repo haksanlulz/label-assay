@@ -25,12 +25,13 @@ from label_assay.extract.base import ExtractedField
 from label_assay.rulebook.loader import Rule
 from label_assay.text.alcohol_form import form_problem, read_range
 from label_assay.text.normalize import canon_brand
-from label_assay.text.numbers import read_alcohol_content
+from label_assay.text.numbers import decimal_commas, read_alcohol_content
 from label_assay.text.volume import (
-    SPIRITS_STANDARDS_ML, WINE_STANDARDS_ML, WINE_STANDARDS_STOP_ML, WINE_US_EQUIVALENT_FL_OZ,
-    malt_form_problem, parse_net_contents, us_equivalent_fl_oz,
+    SPIRITS_STANDARDS_ML, WINE_STANDARDS_ML, WINE_STANDARDS_STOP_ML,
+    malt_form_problem, parse_net_contents, wine_us_equivalent,
 )
 from label_assay.verify.classes import recognized_class
+from label_assay.verify.confidence import ocr_is_alive
 from label_assay.verify.context import VerifyContext, finding
 
 # 27 CFR 4.21(a)(5) and (e)(6): table wine and light wine are not over 14% by volume.
@@ -38,8 +39,17 @@ TABLE_WINE_MAX_ABV = Decimal(14)
 # 27 CFR 4.36(b)(2): a range of at most 2 points above 14%, at most 3 at 14% or under.
 WINE_RANGE_OVER_14 = Decimal(2)
 WINE_RANGE_UP_TO_14 = Decimal(3)
-# 27 CFR 7.65(b)(2): to the nearest tenth at 0.5% and over.
+# 27 CFR 4.36(c): no range may overlap a prescribed limitation on the alcohol
+# content of a class, type or taxable grade. 14%: table and light wine
+# (4.21(a)(5), (e)(6)). 16%, 21% and 24%: the tax grades of still wine,
+# 26 U.S.C. 5041(b)(1)-(3).
+TABLE_WINE_LIMIT = (TABLE_WINE_MAX_ABV,)
+STILL_WINE_TAX_GRADES = (Decimal(16), Decimal(21), Decimal(24))
+# 27 CFR 7.65(b)(2): to the nearest tenth at 0.5% and over; under 0.5%, to the
+# nearest tenth or the nearest hundredth.
 MALT_TENTHS_FROM = Decimal("0.5")
+MALT_PLACES_FROM_HALF = 1
+MALT_PLACES_UNDER_HALF = 2
 # 27 CFR 7.65(d): "low alcohol" and "reduced alcohol" only under 2.5%.
 LOW_ALCOHOL_BELOW = Decimal("2.5")
 
@@ -59,11 +69,9 @@ STATES = {
     "South Dakota": "SD", "Tennessee": "TN", "Texas": "TX", "Utah": "UT", "Vermont": "VT",
     "Virginia": "VA", "Washington": "WA", "West Virginia": "WV", "Wisconsin": "WI", "Wyoming": "WY",
 }
-_STATE_NAME = re.compile(r"\b(?:" + "|".join(re.escape(n) for n in sorted(STATES, key=len, reverse=True)) + r")\b",
-                         re.IGNORECASE)
-# A postal abbreviation counts only as printed in capitals after a comma (the
-# address form "Bardstown, KY"), so "IN" or "OR" in a sentence is not a State.
-_STATE_CODE = re.compile(r",\s*(?:" + "|".join(sorted(set(STATES.values()))) + r")\b(?![a-z])")
+# A State is read at the end of an address segment ("Bardstown, KY",
+# "Louisville KY 40202"); a postal abbreviation only in capitals, so "IN" or
+# "OR" inside a sentence is not a State (_state_at_end below).
 
 # 5.66(b)(1)-(3): the function phrase before a domestic spirits bottler's,
 # processor's or distiller's name.
@@ -72,9 +80,15 @@ _SPIRITS_PHRASE = re.compile(
     r"(?:\s+and\s+[a-z]+)?\s+by\b", re.IGNORECASE)
 # 4.35(a)(1): an American wine states "bottled by" or "packed by".
 _WINE_PHRASE = re.compile(r"\b(?:bottled|packed)\s+by\b", re.IGNORECASE)
-# 4.35(b)(1)(i), 5.68(b), 7.68(b): "imported by" or a similar appropriate phrase.
-_IMPORTED_PHRASE = re.compile(r"\bimport(?:ed|er)\b", re.IGNORECASE)
+# 4.35(b)(1)(i), 5.68(b), 7.68(b): "imported by" or a similar appropriate
+# phrase, followed by the name: "imported by", "imported exclusively by",
+# "imported and bottled by", "importer:". The word "imported" alone is not one.
+_IMPORTED_PHRASE = re.compile(
+    r"\b(?:imported(?:\s+(?:exclusively|solely|directly|and|bottled|packed|canned|\((?:bottled|packed)\)|in|the"
+    r"|united|states|u\.\s?s\.))*\s+(?:by|for)|importer\s*:)\s*[a-z0-9]", re.IGNORECASE)
 _TABLE_OR_LIGHT = re.compile(r"\b(?:table|light)\b", re.IGNORECASE)
+# Sparkling and carbonated wine are not taxed by the still-wine grades.
+_NOT_STILL = re.compile(r"\b(?:sparkling|champagne|carbonated|crackling|petillant)\b", re.IGNORECASE)
 _LOW_ALCOHOL = re.compile(r"\b(?:low|reduced)[\s-]+alcohol\b", re.IGNORECASE)
 
 
@@ -88,6 +102,33 @@ def _read(field: ExtractedField) -> bool:
 
 def _f(rule: Rule, ctx: VerifyContext, verdict: Verdict, detail: str) -> Finding:
     return finding(rule, verdict, detail, beverage_class=ctx.beverage_class)
+
+
+def _scan_text(ctx: VerifyContext) -> str | None:
+    """The scan's text, or None when there is no live scan to consult (no scan
+    was run, or it read nothing; the engine holds every field then)."""
+    if not ctx.ocr_lines or not ocr_is_alive(ctx.ocr_lines):
+        return None
+    return " ".join(line.text for line in ctx.ocr_lines)
+
+
+def _scan_shows(ctx: VerifyContext, pattern: re.Pattern) -> bool:
+    """A word a verdict turns on ("light", "low alcohol") is also in the scan.
+    The engine's gate compares whole fields at a fuzzy floor, which a missing
+    modifier passes; a rule decided by that one word checks it here."""
+    text = _scan_text(ctx)
+    return text is None or bool(pattern.search(text))
+
+
+def _scan_shows_number(ctx: VerifyContext, written: str) -> bool:
+    """The number as the reader wrote it ("6.20", not 6.2) is in the scan."""
+    text = _scan_text(ctx)
+    if text is None:
+        return True
+    return re.search(r"(?<![\d.])" + re.escape(written) + r"(?!\d)", decimal_commas(text)) is not None
+
+
+_HELD_NOT_SCANNED = " The scan did not show it, so a person should check the label."
 
 
 def _label_class_text(ctx: VerifyContext) -> str:
@@ -113,6 +154,10 @@ def match_alcohol_stated(rule: Rule, ctx: VerifyContext) -> Finding | None:
     if bev == "malt":
         return None
     if bev == "wine" and _TABLE_OR_LIGHT.search(_label_class_text(ctx)):
+        if not _scan_shows(ctx, _TABLE_OR_LIGHT):
+            return _f(rule, ctx, Verdict.NEEDS_REVIEW,
+                      "No alcohol content was read, and the reader read the label as table or light wine, which may "
+                      "leave it off (4.36(a))." + _HELD_NOT_SCANNED)
         return _f(rule, ctx, Verdict.PASS,
                   "No alcohol content was read, and the label is designated table or light wine, "
                   "which may leave it off (4.36(a)).")
@@ -141,6 +186,14 @@ def match_wine_range(rule: Rule, ctx: VerifyContext) -> Finding | None:
     if span is None:
         return None
     low, high = span
+    limits = TABLE_WINE_LIMIT
+    if not _NOT_STILL.search(_label_class_text(ctx) + " " + ctx.application.class_type):
+        limits += STILL_WINE_TAX_GRADES
+    crossed = next((limit for limit in limits if low <= limit < high), None)
+    if crossed is not None:
+        return _f(rule, ctx, Verdict.FAIL,
+                  f"The range {low}% to {high}% spans the {crossed}% limit, so it does not show which side of it the "
+                  "wine is on; 4.36(c) forbids a range that overlaps a class or tax grade limit.")
     limit = WINE_RANGE_OVER_14 if high > TABLE_WINE_MAX_ABV else WINE_RANGE_UP_TO_14
     if high - low > limit:
         return _f(rule, ctx, Verdict.FAIL,
@@ -166,6 +219,10 @@ def match_table_wine_limit(rule: Rule, ctx: VerifyContext) -> Finding | None:
     if top is None:
         return None
     if top > TABLE_WINE_MAX_ABV:
+        if not _scan_shows(ctx, _TABLE_OR_LIGHT):
+            return _f(rule, ctx, Verdict.NEEDS_REVIEW,
+                      f"The reader read \"{designation.strip()}\" at {top}% alcohol; table and light wine are not over "
+                      "14% (4.21(a)(5), 4.21(e)(6), 4.36(c))." + _HELD_NOT_SCANNED)
         return _f(rule, ctx, Verdict.FAIL,
                   f"The label says \"{designation.strip()}\" but states {top}% alcohol; table and light wine "
                   "are not over 14% (4.21(a)(5), 4.21(e)(6), 4.36(c)).")
@@ -178,11 +235,17 @@ def match_malt_precision(rule: Rule, ctx: VerifyContext) -> Finding | None:
     if content is None:
         return None
     places = -content.abv.as_tuple().exponent
-    if content.abv >= MALT_TENTHS_FROM and places >= 2:
-        return _f(rule, ctx, Verdict.FAIL,
-                  f"{content.abv}% is stated to {places} decimal places; at 0.5% and over a malt beverage's "
-                  "content is stated to the nearest tenth (7.65(b)(2)).")
-    return _f(rule, ctx, Verdict.PASS, f"{content.abv}% is stated to the nearest tenth or better.")
+    at_least_half = content.abv >= MALT_TENTHS_FROM
+    allowed = MALT_PLACES_FROM_HALF if at_least_half else MALT_PLACES_UNDER_HALF
+    if places > allowed:
+        why = (f"{content.abv}% is stated to {places} decimal places; " +
+               ("at 0.5% and over a malt beverage's content is stated to the nearest tenth (7.65(b)(2))."
+                if at_least_half else
+                "under 0.5% a malt beverage's content is stated to the nearest tenth or hundredth (7.65(b)(2))."))
+        if not _scan_shows_number(ctx, str(content.abv)):
+            return _f(rule, ctx, Verdict.NEEDS_REVIEW, why + _HELD_NOT_SCANNED)
+        return _f(rule, ctx, Verdict.FAIL, why)
+    return _f(rule, ctx, Verdict.PASS, f"{content.abv}% is stated to the precision 7.65(b)(2) allows.")
 
 
 def match_low_alcohol_term(rule: Rule, ctx: VerifyContext) -> Finding | None:
@@ -196,6 +259,10 @@ def match_low_alcohol_term(rule: Rule, ctx: VerifyContext) -> Finding | None:
         return _f(rule, ctx, Verdict.NEEDS_REVIEW,
                   f"The label says \"{term.group(0)}\" but no alcohol content was read to check it is under 2.5%.")
     if content.abv >= LOW_ALCOHOL_BELOW:
+        if not _scan_shows(ctx, _LOW_ALCOHOL):
+            return _f(rule, ctx, Verdict.NEEDS_REVIEW,
+                      f"The reader read \"{term.group(0)}\" at {content.abv}%; the term is allowed only under 2.5% "
+                      "(7.65(d))." + _HELD_NOT_SCANNED)
         return _f(rule, ctx, Verdict.FAIL,
                   f"The label says \"{term.group(0)}\" and states {content.abv}%; the term is allowed only "
                   "under 2.5% (7.65(d)).")
@@ -243,40 +310,68 @@ def match_field_stated(rule: Rule, ctx: VerifyContext) -> Finding | None:
 def match_standard_of_fill(rule: Rule, ctx: VerifyContext) -> Finding | None:
     """2c: a metric size is an authorized standard of fill (5.203(a); 4.72)."""
     net = parse_net_contents(_text(ctx.extraction.net_contents))
-    if not net.metric_ml:
+    sizes = list(dict.fromkeys(net.stated_ml))  # every liter or milliliter volume, in order, once
+    if not sizes:
         return None
-    size = net.metric_ml[0]
-    shown = f"{size.normalize():f} mL"
-    if ctx.beverage_class == "wine":
-        if size >= WINE_STANDARDS_STOP_ML:
+    wine = ctx.beverage_class == "wine"
+    if wine:
+        if any(size >= WINE_STANDARDS_STOP_ML for size in sizes):
             return None
         if "sake" in _canon(_label_class_text(ctx) + " " + ctx.application.class_type).split():
             return None
-        whole_liters = size >= 4000 and size % 1000 == 0  # 4.72(b)
-        if size in WINE_STANDARDS_ML or whole_liters:
-            return _f(rule, ctx, Verdict.PASS, f"{shown} is an authorized standard of fill for wine.")
-        return _f(rule, ctx, Verdict.FAIL, f"{shown} is not an authorized standard of fill for wine (4.72).")
-    if size in SPIRITS_STANDARDS_ML:
-        return _f(rule, ctx, Verdict.PASS, f"{shown} is an authorized standard of fill for distilled spirits.")
-    return _f(rule, ctx, Verdict.FAIL, f"{shown} is not an authorized standard of fill for distilled spirits (5.203(a)).")
+
+    def authorized(size: Decimal) -> bool:
+        if wine:
+            return size in WINE_STANDARDS_ML or (size >= 4000 and size % 1000 == 0)  # 4.72(a), (b)
+        return size in SPIRITS_STANDARDS_ML
+
+    kind = "wine" if wine else "distilled spirits"
+    cite = "4.72" if wine else "5.203(a)"
+    for size in sizes:
+        if not authorized(size):
+            return _f(rule, ctx, Verdict.FAIL, f"{size.normalize():f} mL is not an authorized standard of fill for "
+                      f"{kind} ({cite}).")
+    shown = " and ".join(f"{size.normalize():f} mL" for size in sizes)
+    if len(sizes) > 1:
+        return _f(rule, ctx, Verdict.NEEDS_REVIEW,
+                  f"The statement gives more than one volume ({shown}); check which the container holds.")
+    return _f(rule, ctx, Verdict.PASS, f"{shown} is an authorized standard of fill for {kind}.")
 
 
 def match_net_units(rule: Rule, ctx: VerifyContext) -> Finding | None:
     """2d: metric for spirits (5.70(a)) and wine (4.37(a)); U.S. measure for
     malt, with metric only in addition (7.70(a), (c))."""
-    net = parse_net_contents(_text(ctx.extraction.net_contents))
-    if not net.metric_ml and not net.us_parts:
+    text = _text(ctx.extraction.net_contents).strip()
+    if not text:
         return None
+    net = parse_net_contents(text)
+    if not net.metric_ml and not net.us_parts:
+        return _f(rule, ctx, Verdict.NEEDS_REVIEW,
+                  f"No volume could be read from \"{text}\"; check the label and the container.")
     if ctx.beverage_class == "malt":
         if not net.us_parts:
             return _f(rule, ctx, Verdict.FAIL,
                       "Stated in metric only; a malt beverage states U.S. measure, with metric only in addition (7.70(a), (c)).")
         return _f(rule, ctx, Verdict.PASS, "Stated in U.S. measure.")
+    part = "5.70(a)" if ctx.beverage_class == "spirits" else "4.37(a)"
     if not net.metric_ml:
-        part = "5.70(a)" if ctx.beverage_class == "spirits" else "4.37(a)"
         return _f(rule, ctx, Verdict.NEEDS_REVIEW,
                   f"Only U.S. measure was read; the net contents is stated in metric ({part}). Check the label "
                   "and the container.")
+    if not net.stated_ml:
+        return _f(rule, ctx, Verdict.FAIL,
+                  "Stated in centiliters only; the net contents is stated in liters or milliliters, and centiliters "
+                  f"may only appear in addition ({part}).")
+    if ctx.beverage_class == "wine":
+        # 4.37(a), 4.72: the standard's own form, milliliters under one liter and
+        # liters from one liter up; 4.37(a)(1)-(2) say the same for other sizes.
+        for ml, unit in zip(net.metric_ml, net.metric_units):
+            wanted = "l" if ml >= 1000 else "ml"
+            if unit != "cl" and unit != wanted:
+                form = "liters" if wanted == "l" else "milliliters"
+                return _f(rule, ctx, Verdict.FAIL,
+                          f"{ml.normalize():f} mL is stated in the wrong unit; wine of this size states its net "
+                          f"contents in {form} (4.37(a), 4.72).")
     return _f(rule, ctx, Verdict.PASS, "Stated in metric measure.")
 
 
@@ -285,6 +380,10 @@ def match_malt_net_form(rule: Rule, ctx: VerifyContext) -> Finding | None:
     net = parse_net_contents(_text(ctx.extraction.net_contents))
     if not net.us_parts:
         return None
+    if any(part.bare_ounces for part in net.us_parts):
+        return _f(rule, ctx, Verdict.NEEDS_REVIEW,
+                  "The statement reads ounces, not fluid ounces; 7.70(a)(1) requires fluid ounces, and ounces alone "
+                  "may be weight. Check the label.")
     problem = malt_form_problem(net)
     total = net.us_fl_oz
     if problem is None:
@@ -294,19 +393,29 @@ def match_malt_net_form(rule: Rule, ctx: VerifyContext) -> Finding | None:
 
 
 def match_wine_us_equivalent(rule: Rule, ctx: VerifyContext) -> Finding | None:
-    """2f: a printed U.S. equivalent agrees with 4.37(b)(1), table 1."""
+    """2f: a printed U.S. equivalent is in fluid ounces and agrees with 4.37(b):
+    table 1 for its sizes, otherwise the volume to the tenth of a fluid ounce
+    under 100, to the whole ounce from 100 up."""
     net = parse_net_contents(_text(ctx.extraction.net_contents))
-    shown = us_equivalent_fl_oz(net)
-    if shown is None or not net.metric_ml:
+    if not net.us_parts or not net.stated_ml:
         return None
-    size = net.metric_ml[0]
-    expected = WINE_US_EQUIVALENT_FL_OZ.get(size)
-    if expected is None:
-        return None
-    if shown == expected:
-        return _f(rule, ctx, Verdict.PASS, f"{size.normalize():f} mL is shown as {shown} fl. oz., as the table gives.")
-    return _f(rule, ctx, Verdict.FAIL,
-              f"{size.normalize():f} mL is shown as {shown} fl. oz.; 4.37(b)(1) gives {expected} fl. oz.")
+    size = net.stated_ml[0]
+    shown_ml = f"{size.normalize():f} mL"
+    if any(part.unit != "fl_oz" or "/" in part.written for part in net.us_parts):
+        other = next(p.written + " " + p.unit.replace("_", " ") for p in net.us_parts
+                     if p.unit != "fl_oz" or "/" in p.written)
+        return _f(rule, ctx, Verdict.FAIL,
+                  f"The U.S. equivalent reads \"{other}\"; 4.37(b)(2)-(3) state it in fluid ounces only, as a "
+                  "decimal.")
+    if any(part.bare_ounces for part in net.us_parts):
+        return _f(rule, ctx, Verdict.NEEDS_REVIEW,
+                  "The U.S. equivalent reads ounces, not fluid ounces (4.37(b)(2)-(3)); check the label.")
+    expected = wine_us_equivalent(size)
+    for part in net.us_parts:
+        shown = Decimal(part.written)
+        if shown != expected:
+            return _f(rule, ctx, Verdict.FAIL, f"{shown_ml} is shown as {shown} fl. oz.; 4.37(b) gives {expected} fl. oz.")
+    return _f(rule, ctx, Verdict.PASS, f"{shown_ml} is shown as {expected} fl. oz., as 4.37(b) gives.")
 
 
 # --- item 2: name and address, origin -------------------------------------------------
@@ -339,11 +448,51 @@ def match_city_state(rule: Rule, ctx: VerifyContext) -> Finding | None:
     field = ctx.extraction.name_address
     if not _read(field):
         return None
-    text = _text(field)
-    named = _STATE_NAME.search(text) or _STATE_CODE.search(text)
-    if named:
-        return _f(rule, ctx, Verdict.PASS, f"The address names a State ({named.group(0).strip(', ')}).")
-    return _f(rule, ctx, Verdict.NEEDS_REVIEW, "No U.S. State was read in the address; check the label.")
+    place = _city_and_state(_text(field))
+    if place:
+        city, state = place
+        return _f(rule, ctx, Verdict.PASS, f"The address gives a city and State ({city}, {state}).")
+    return _f(rule, ctx, Verdict.NEEDS_REVIEW, "No city and U.S. State were read in the address; check the label.")
+
+
+_ZIP = re.compile(r"\s+\d{5}(?:-\d{4})?$")
+_ADDRESS_PHRASES = (_SPIRITS_PHRASE, _WINE_PHRASE, _IMPORTED_PHRASE)
+
+
+def _state_at_end(segment: str) -> tuple[str, str] | None:
+    """(what comes before, the State) when ``segment`` ends with a State name,
+    or with a postal abbreviation printed in capitals."""
+    segment = _ZIP.sub("", segment.strip()).rstrip(".")
+    for name in sorted(STATES, key=len, reverse=True):
+        if segment.lower().endswith(name.lower()):
+            before = segment[:len(segment) - len(name)]
+            if not before or not before[-1].isalnum():
+                return before.strip(), segment[len(before):]
+    code = re.search(r"(?:^|\s)([A-Z]{2})$", segment)
+    if code and code.group(1) in STATES.values():
+        return segment[:code.start(1)].strip(), code.group(1)
+    return None
+
+
+def _city_and_state(text: str) -> tuple[str, str] | None:
+    """The city and State of the address, or None. The name after a phrase such
+    as "bottled by" is not a city, so "Bottled by X, KY" names no city, and a
+    State inside the name ("Oregon Trail Co") is not the address's State."""
+    starts = [m for m in (pattern.search(text) for pattern in _ADDRESS_PHRASES) if m]
+    after_phrase = bool(starts)
+    rest = text[min(starts, key=lambda m: m.start()).end():] if starts else text
+    segments = [seg.strip() for seg in re.split(r"[,\n]", rest)]
+    first = 1 if after_phrase else 0  # the first segment after a phrase is the name
+    for index in range(first, len(segments)):
+        found = _state_at_end(segments[index])
+        if not found:
+            continue
+        before, state = found
+        if any(ch.isalpha() for ch in before):
+            return before, state
+        if index - 1 >= first and any(ch.isalpha() for ch in segments[index - 1]):
+            return segments[index - 1], state
+    return None
 
 
 def match_applicant(rule: Rule, ctx: VerifyContext) -> Finding | None:

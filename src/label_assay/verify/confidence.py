@@ -24,6 +24,9 @@ from label_assay.text.numbers import decimal_commas
 
 _SUPPORT_FLOOR = 0.60  # below this, the model's quote is not corroborated by OCR
 _FIELDS = tuple(Extraction.model_fields)
+# Fields whose numbers decide a rule: a quote that reads well but names a
+# number the scan did not see ("7000 mL" over a printed "750 mL") is unconfirmed.
+_NUMERIC_FIELDS = frozenset({"alcohol_content", "net_contents"})
 _NUMBER = re.compile(r"(?<![\d.,])(\d+(?:\.\d+)?)(?![\d.]|,\d)\s*(%|percent\b|proof\b)?", re.I)
 
 
@@ -224,7 +227,7 @@ def unconfirmed_fields(extraction: Extraction, ocr_lines: list[OcrLine]) -> set[
         # only the quote lets a contradictory value pass the brand matcher.
         asserted = (field.verbatim, field.value)
         if any(value and (field_support(value, blob) < _SUPPORT_FLOOR or
-                          (name == "alcohol_content" and not _numeric_evidence(value, ocr_text)))
+                          (name in _NUMERIC_FIELDS and not _numeric_evidence(value, ocr_text)))
                for value in asserted):
             unconfirmed.add(name)
     return unconfirmed

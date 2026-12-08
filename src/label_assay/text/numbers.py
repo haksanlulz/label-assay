@@ -24,6 +24,11 @@ _ABV_EXPLICIT_MARKER = re.compile(r"%\s*(?:alc(?:ohol)?\b|abv\b)", re.IGNORECASE
 # "ALCOHOL 40 PERCENT BY VOLUME" (no percent sign)
 _ABV_WORD = re.compile(r"alc(?:ohol)?\.?\s*(?P<abv>[+-]?\d+(?:\.\d+)?)\s*percent", re.IGNORECASE)
 _ABV_WORD_MARKER = re.compile(r"alc(?:ohol)?\.?\s*\S+?\s*percent\b", re.IGNORECASE)
+# The other two word orders of 27 CFR 7.65(b)(3)(i): "__ percent alcohol by
+# volume" and "Alcohol by volume: __ percent".
+_ABV_WORD_BEFORE = re.compile(r"(?<![\d.,])(?P<abv>[+-]?\d+(?:\.\d+)?)\s*percent\s*\(?\s*alc", re.IGNORECASE)
+_ABV_WORD_AFTER = re.compile(
+    r"alc(?:ohol)?\.?\s*(?:by|/)\s*vol(?:ume)?\.?\s*:?\s*(?P<abv>[+-]?\d+(?:\.\d+)?)\s*percent\b", re.IGNORECASE)
 _PROOF = re.compile(r"(?<![\d.,+-])(?P<proof>\d{1,3}(?:\.\d+)?)\s*proof\b", re.IGNORECASE)
 # Permit joined OCR such as "80PROOF", but not ordinary words such as waterproof.
 _PROOF_MARKER = re.compile(r"(?<![a-z])proof(?![a-z])", re.IGNORECASE)
@@ -89,7 +94,8 @@ def read_alcohol_content(text: str | None) -> AlcoholReading:
             len(words) != len(_ABV_WORD_MARKER.findall(text))):
         # e.g. "4O% ALC/VOL" must not disappear beside a valid claim
         return AlcoholReading(None, unreadable_abv)
-    matches = [*_ABV_PCT.finditer(text), *explicit, *words]
+    matches = [*_ABV_PCT.finditer(text), *explicit, *words,
+               *_ABV_WORD_BEFORE.finditer(text), *_ABV_WORD_AFTER.finditer(text)]
     if not matches:
         return AlcoholReading(None)
     try:
