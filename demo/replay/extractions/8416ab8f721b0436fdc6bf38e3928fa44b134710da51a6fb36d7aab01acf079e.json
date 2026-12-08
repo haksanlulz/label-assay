@@ -2,7 +2,7 @@
   "brand_name": {
     "verbatim": "PEWTER LARK BEER CO.",
     "found": true,
-    "value": "PEWTER LARK BEER CO."
+    "value": "Pewter Lark Beer Co."
   },
   "class_type": {
     "verbatim": "India Pale Ale",
@@ -20,9 +20,9 @@
     "value": "1 PINT (473 mL)"
   },
   "government_warning": {
-    "verbatim": "GOVERNMENT WARNING: (1) According to the Surgeon General, women should not drink alcoholic beverages during pregnancy because of the risk of birth defects. (2) Consumption of alcoholic beverages impairs your ability to drive a car or operate machinery, and may cause health problems.",
+    "verbatim": "GOVERNMENT WARNING: (1) According to the Surgeon\nGeneral, women should not drink alcoholic beverages during\npregnancy because of the risk of birth defects. (2)\nConsumption of alcoholic beverages impairs your ability to\ndrive a car or operate machinery, and may cause health\nproblems.",
     "found": true,
-    "value": "GOVERNMENT WARNING: (1) According to the Surgeon General, women should not drink alcoholic beverages during pregnancy because of the risk of birth defects. (2) Consumption of alcoholic beverages impairs your ability to drive a car or operate machinery, and may cause health problems."
+    "value": null
   },
   "name_address": {
     "verbatim": "Brewed and Canned by Pewter Lark Beer Co., Denver, Colorado",

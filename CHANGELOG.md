@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased, recorded demo
+
+- `demo/replay/` now replays a recorded `gpt-6.2-sol` run (effort `max`, 2026-12-08) instead of the generator's ground truth. All 14 samples give their expected verdict, and every field the model read matches the ground truth. Cost $0.2017 for the 14 labels. Record: `docs/evaluation/demo-gpt-6.2-sol-2026-12-08/`.
+
 ## Unreleased, country names in label order
 
 - A country the State Department list writes inverted ("Korea, South", "Bahamas, The", "Gambia, The") is also read in the order a label prints it ("South Korea", "The Bahamas", "Bahamas"). The forms are derived from the list's own entries; "Holland", "Scotland", "England" and "PRC" still go to review.

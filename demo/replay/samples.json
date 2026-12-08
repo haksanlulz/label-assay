@@ -1,5 +1,5 @@
 {
-  "source": "the generator's ground truth (a perfect reader), not a recorded model run",
+  "source": "a recorded run of the gpt-6.2-sol reader (reasoning effort max) on 2026-12-08",
   "samples": [
     {
       "id": "sample-01",

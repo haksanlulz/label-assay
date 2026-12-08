@@ -10,7 +10,7 @@ A blind read (Codex gpt-6.1-sol, history stripped) of the merged stack found 26 
 
 **Open:**
 - ~~Whether to read the source's inverted names ("Korea, South", "Bahamas, The") in label order ("South Korea", "The Bahamas").~~ Resolved (operator: "Yeah"): #15, merged as 37709a9.
-- The demo recording with `gpt-6.2-sol` needs the operator's approval of the paid run.
+- ~~The demo recording with `gpt-6.2-sol` needs the operator's approval of the paid run.~~ Approved by the operator 2026-12-08 and recorded: 14 of 14 expected verdicts, all fields match ground truth, $0.2017 (`docs/evaluation/demo-gpt-6.2-sol-2026-12-08/`).
 
 ### 2026-12-07 — Scope ruled: daily-driver tool, then two demos (Fable 5.2)
 

@@ -163,7 +163,7 @@ The public demo runs in replay mode: set `REPLAY_DIR` to a replay pack, such as 
 - every route that takes a file (`/check`, `/batch`, `/compare` and `/review/load`) answers 403, and the navigation links to them are hidden;
 - no reader client is built, whatever key is configured, so nothing is spent; `/health` reports `"mode": "replay"` and `"ai_reader": "replayed"`.
 
-A pack is built by `tools/build_replay_pack.py` from a generated corpus. To record a real reader's transcriptions, run a normal instance with `RECORD_DIR` set: every reader answer is kept there, keyed by the pixels the reader was handed. Then pass that folder as `--recorded` with a `--source` line, and the demo will replay real model output. Without `--recorded`, the pack uses the generator's ground truth (a perfect reader) and says so. The committed pack is the ground-truth kind until a recorded run replaces it. Loading a pack checks every image against its key, so a swapped image cannot be judged against another label's transcription.
+A pack is built by `tools/build_replay_pack.py` from a generated corpus. To record a real reader's transcriptions, run a normal instance with `RECORD_DIR` set: every reader answer is kept there, keyed by the pixels the reader was handed. Then pass that folder as `--recorded` with a `--source` line, and the demo will replay real model output. Without `--recorded`, the pack uses the generator's ground truth (a perfect reader) and says so. The committed pack is a recorded run of `gpt-6.2-sol` at effort `max` (2026-12-08; `docs/evaluation/demo-gpt-6.2-sol-2026-12-08/`). Loading a pack checks every image against its key, so a swapped image cannot be judged against another label's transcription.
 
 ## Test Labels
 
