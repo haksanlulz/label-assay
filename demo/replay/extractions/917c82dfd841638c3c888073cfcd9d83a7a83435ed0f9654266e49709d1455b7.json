@@ -1,27 +1,37 @@
 {
   "brand_name": {
-    "verbatim": "Larkspur & Sable Brewing Co.",
+    "verbatim": "ZEPHYR CASK VINEYARDS",
     "found": true,
-    "value": "Larkspur & Sable Brewing Co."
+    "value": "ZEPHYR CASK VINEYARDS"
   },
   "class_type": {
-    "verbatim": "Lager Beer",
+    "verbatim": "Cabernet Sauvignon",
     "found": true,
-    "value": "Lager Beer"
+    "value": "Cabernet Sauvignon"
   },
   "alcohol_content": {
-    "verbatim": "Alc. 5.2% by Vol.",
+    "verbatim": "13.5% Alc. by Vol.",
     "found": true,
-    "value": "Alc. 5.2% by Vol."
+    "value": "13.5% Alc. by Vol."
   },
   "net_contents": {
-    "verbatim": "473 mL",
+    "verbatim": "750 mL",
     "found": true,
-    "value": "473 mL"
+    "value": "750 mL"
   },
   "government_warning": {
     "verbatim": "GOVERNMENT WARNING: (1) According to the Surgeon General, women should not drink alcoholic beverages during pregnancy because of the risk of birth defects. (2) Consumption of alcoholic beverages impairs your ability to drive a car or operate machinery, and may cause health problems.",
     "found": true,
     "value": "GOVERNMENT WARNING: (1) According to the Surgeon General, women should not drink alcoholic beverages during pregnancy because of the risk of birth defects. (2) Consumption of alcoholic beverages impairs your ability to drive a car or operate machinery, and may cause health problems."
+  },
+  "name_address": {
+    "verbatim": "Produced and Bottled by Zephyr Cask Vineyards, Walla Walla, WA",
+    "found": true,
+    "value": "Produced and Bottled by Zephyr Cask Vineyards, Walla Walla, WA"
+  },
+  "country_of_origin": {
+    "verbatim": null,
+    "found": false,
+    "value": null
   }
 }

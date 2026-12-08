@@ -1,0 +1,37 @@
+{
+  "brand_name": {
+    "verbatim": "BRIAR COMPASS WINERY",
+    "found": true,
+    "value": "BRIAR COMPASS WINERY"
+  },
+  "class_type": {
+    "verbatim": "Red Wine",
+    "found": true,
+    "value": "Red Wine"
+  },
+  "alcohol_content": {
+    "verbatim": "12% Alc. by Vol.",
+    "found": true,
+    "value": "12% Alc. by Vol."
+  },
+  "net_contents": {
+    "verbatim": "375 mL",
+    "found": true,
+    "value": "375 mL"
+  },
+  "government_warning": {
+    "verbatim": "GOVERNMENT WARNING: (1) According to the Surgeon General, women should not drink alcoholic beverages during pregnancy because of the risk of birth defects. (2) Consumption of alcoholic beverages impairs your ability to drive a car or operate machinery, and may cause health problems.",
+    "found": true,
+    "value": "GOVERNMENT WARNING: (1) According to the Surgeon General, women should not drink alcoholic beverages during pregnancy because of the risk of birth defects. (2) Consumption of alcoholic beverages impairs your ability to drive a car or operate machinery, and may cause health problems."
+  },
+  "name_address": {
+    "verbatim": "Imported by Larkspur Selections, New York, NY",
+    "found": true,
+    "value": "Imported by Larkspur Selections, New York, NY"
+  },
+  "country_of_origin": {
+    "verbatim": "Product of France",
+    "found": true,
+    "value": "Product of France"
+  }
+}

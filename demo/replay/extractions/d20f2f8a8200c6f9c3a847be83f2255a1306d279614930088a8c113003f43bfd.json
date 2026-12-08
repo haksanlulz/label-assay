@@ -1,27 +1,37 @@
 {
   "brand_name": {
-    "verbatim": "OSIER BEND SPIRITS",
+    "verbatim": "BRIAR COMPASS SPIRITS",
     "found": true,
-    "value": "OSIER BEND SPIRITS"
+    "value": "BRIAR COMPASS SPIRITS"
   },
   "class_type": {
-    "verbatim": "Gold Rum",
+    "verbatim": "Tequila",
     "found": true,
-    "value": "Gold Rum"
+    "value": "Tequila"
   },
   "alcohol_content": {
-    "verbatim": "40% Alc./Vol. (80 Proof)",
+    "verbatim": "44% ALC/VOL 88 PROOF",
     "found": true,
-    "value": "40% Alc./Vol. (80 Proof)"
+    "value": "44% ALC/VOL 88 PROOF"
   },
   "net_contents": {
-    "verbatim": "1 L",
+    "verbatim": "375 mL",
     "found": true,
-    "value": "1 L"
+    "value": "375 mL"
   },
   "government_warning": {
     "verbatim": "GOVERNMENT WARNING: (1) According to the Surgeon General, women should not drink alcoholic beverages during pregnancy because of the risk of birth defects. (2) Consumption of alcoholic beverages impairs your ability to drive a car or operate machinery, and may cause health problems.",
     "found": true,
     "value": "GOVERNMENT WARNING: (1) According to the Surgeon General, women should not drink alcoholic beverages during pregnancy because of the risk of birth defects. (2) Consumption of alcoholic beverages impairs your ability to drive a car or operate machinery, and may cause health problems."
+  },
+  "name_address": {
+    "verbatim": "Imported by Agave Norte Imports, San Antonio, TX",
+    "found": true,
+    "value": "Imported by Agave Norte Imports, San Antonio, TX"
+  },
+  "country_of_origin": {
+    "verbatim": null,
+    "found": false,
+    "value": null
   }
 }

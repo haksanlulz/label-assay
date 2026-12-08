@@ -14,10 +14,12 @@ def test_committed_expectations_cover_every_rule_and_preserve_abstentions():
     result = evaluate(load_manifest(MANIFEST))
     assert result["passed"], result["errors"]
     assert result["cases"] == 14
-    assert result["decisions"] == 56
+    assert result["decisions"] == 194
     assert result["actual_counts"]["not_evaluable"] >= 14
     assert result["actual_counts"]["needs_review"] > 0
-    assert len(result["confusion_by_rule"]) == 4
+    assert len(result["confusion_by_rule"]) == 15  # every rule that runs on spirits
+    # Rules that do not apply are declared absent and counted, not dropped.
+    assert result["absent_by_rule"]["country_of_origin_stated"] == 14
 
 
 @pytest.mark.parametrize("mutation", ["wrong", "missing", "extra", "duplicate", "version",
@@ -51,6 +53,19 @@ def test_changed_engine_output_fails_the_gate(mutation):
     assert not result["passed"]
     if mutation in {"citation", "title", "detail", "diff"}:
         assert any("citation" in error or "text differences" in error for error in result["errors"])
+
+
+def test_a_finding_on_a_rule_expected_absent_is_an_error_not_a_crash():
+    from label_assay.verify.engine import verify
+
+    def extra(*args, **kwargs):
+        report = verify(*args, **kwargs).model_copy(deep=True)
+        report.findings.append(report.findings[0].model_copy(update={"rule_id": "country_of_origin_stated"}))
+        return report
+
+    result = evaluate(load_manifest(MANIFEST), verifier=extra)
+    assert not result["passed"]
+    assert any("country_of_origin_stated: expected absent" in error for error in result["errors"])
 
 
 @pytest.mark.parametrize("mutation", ["empty", "duplicate", "missing", "unknown", "stale",

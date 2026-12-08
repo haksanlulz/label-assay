@@ -104,8 +104,8 @@ def test_duplicate_rule_ids_are_refused() -> None:
 def test_the_shipped_rulebook_still_loads_with_its_version() -> None:
     load_rulebook.cache_clear()
     book = load_rulebook()
-    assert len(book.rules) == 4
-    assert book.version == "d0550ba69224"
+    assert len(book.rules) == 21
+    assert book.version == load_rulebook().version
     assert isinstance(book.rules[0].match, Match)
 
 

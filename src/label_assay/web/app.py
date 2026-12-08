@@ -599,6 +599,9 @@ async def check(
     brand_name: str = Form(...),
     class_type: str = Form(...),
     fanciful_name: str = Form(""),
+    source: str = Form(""),
+    applicant_name: str = Form(""),
+    origin: str = Form(""),
     rotation: str = Form("0"),
 ) -> HTMLResponse:
     # The multipart parser reports the spooled size; checking it before .read()
@@ -619,10 +622,16 @@ async def check(
             422,
         )
 
+    if source.strip().lower() not in ("", "domestic", "imported"):
+        return _error_page(request, "That choice for domestic or imported wasn't recognized. "
+                           "Pick one of the options on the form.", 422)
     application = Application(
         brand_name=brand_name.strip(),
         class_type=class_type.strip(),
         fanciful_name=fanciful_name.strip(),
+        source=source,
+        applicant_name=applicant_name.strip(),
+        origin=origin.strip(),
     )
     started = time.perf_counter()
     try:

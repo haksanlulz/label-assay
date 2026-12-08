@@ -3,110 +3,212 @@
   "samples": [
     {
       "id": "sample-01",
-      "title": "Compliant Vodka",
-      "note": "Generated test label (label_002.png). Built to come out compliant.",
+      "title": "Compliant Kentucky Straight Bourbon Whiskey",
+      "note": "Generated test label (demo_01.png). Built to come out compliant: all checks pass.",
       "image": "images/sample-01.png",
-      "key": "fee1ec300db707f8f4970001e81ad8fe8fe530ff875e9882042ed799be4da308",
+      "key": "af6fb51d9850a6f2afbfe9e0f72ff8969482cf42e55f2a04575dc78b0de46c9e",
       "application": {
-        "brand_name": "Mistral Anvil Spirits",
-        "class_type": "Vodka",
-        "fanciful_name": ""
+        "brand_name": "Yarrow Spindle Spirits",
+        "class_type": "Kentucky Straight Bourbon Whiskey",
+        "fanciful_name": "",
+        "source": "domestic",
+        "applicant_name": "Yarrow Spindle Spirits",
+        "origin": ""
       }
     },
     {
       "id": "sample-02",
-      "title": "Compliant Straight Rye Whiskey",
-      "note": "Generated test label (label_090.png). Built to come out compliant.",
+      "title": "Compliant Cabernet Sauvignon",
+      "note": "Generated test label (demo_02.png). Built to come out compliant: all checks pass.",
       "image": "images/sample-02.png",
-      "key": "ec7788eb19e7ee3659283ad3b48712735f7fc2931bf025671dce1fcd6f70e024",
+      "key": "917c82dfd841638c3c888073cfcd9d83a7a83435ed0f9654266e49709d1455b7",
       "application": {
-        "brand_name": "Marrow Gate Spirits",
-        "class_type": "Straight Rye Whiskey",
-        "fanciful_name": ""
+        "brand_name": "Zephyr Cask Vineyards",
+        "class_type": "Cabernet Sauvignon",
+        "fanciful_name": "",
+        "source": "domestic",
+        "applicant_name": "Zephyr Cask Vineyards",
+        "origin": ""
       }
     },
     {
       "id": "sample-03",
-      "title": "Gold Rum: proof does not match the alcohol content",
-      "note": "Generated test label (label_000.png). Built to come out needs correction.",
+      "title": "Compliant India Pale Ale",
+      "note": "Generated test label (demo_03.png). Built to come out compliant: all checks pass.",
       "image": "images/sample-03.png",
-      "key": "1c04c33b18555c88aefb191d03dec72a1d7427c7b85f78e76a3edd9515216366",
+      "key": "8416ab8f721b0436fdc6bf38e3928fa44b134710da51a6fb36d7aab01acf079e",
       "application": {
-        "brand_name": "Larkspur & Sable Distilling Co.",
-        "class_type": "Gold Rum",
-        "fanciful_name": ""
+        "brand_name": "Pewter Lark Beer Co.",
+        "class_type": "India Pale Ale",
+        "fanciful_name": "",
+        "source": "domestic",
+        "applicant_name": "Pewter Lark Beer Co.",
+        "origin": ""
       }
     },
     {
       "id": "sample-04",
-      "title": "Cabernet Sauvignon: health warning wording altered",
-      "note": "Generated test label (label_020.png). Built to come out needs correction.",
+      "title": "Imported Red Wine, origin stated",
+      "note": "Generated test label (demo_04.png). Built to come out compliant: imported, with \"imported by\" and the country of origin (4.35(b), 19 CFR 134.11).",
       "image": "images/sample-04.png",
-      "key": "b9338b308afa6d8973356012a01adcf729bc6946202c319b789b43bc6df065fd",
+      "key": "890e04af04dba3805cc6193578eab689b97b998f690061d33bc2328903aa0838",
       "application": {
-        "brand_name": "Quarry Vane Cellars",
-        "class_type": "Cabernet Sauvignon",
-        "fanciful_name": ""
+        "brand_name": "Briar Compass Winery",
+        "class_type": "Red Wine",
+        "fanciful_name": "",
+        "source": "imported",
+        "applicant_name": "Larkspur Selections",
+        "origin": "France"
       }
     },
     {
       "id": "sample-05",
-      "title": "Red Table Wine: warning heading not in bold",
-      "note": "Generated test label (label_010.png). Built to come out needs correction.",
+      "title": "Vodka: proof does not match the alcohol content",
+      "note": "Generated test label (demo_05.png). Built to come out needs correction: 84 proof printed against 40% (5.65, 5.1).",
       "image": "images/sample-05.png",
-      "key": "ab627d1242de090e7831cacbb882441f70a1c049d76c520ef1cd9d6077e19dfd",
+      "key": "b5fcffd57cf6a995cd4d90049fbe34f6617b1763e7a0d98f33576d9741f3f9ed",
       "application": {
-        "brand_name": "Windrow Atlas Vineyards",
-        "class_type": "Red Table Wine",
-        "fanciful_name": ""
+        "brand_name": "Ember Sallow Spirits",
+        "class_type": "Vodka",
+        "fanciful_name": "",
+        "source": "domestic",
+        "applicant_name": "Ember Sallow Spirits",
+        "origin": ""
       }
     },
     {
       "id": "sample-06",
-      "title": "India Pale Ale: warning heading not in capitals",
-      "note": "Generated test label (label_005.png). Built to come out needs correction.",
+      "title": "London Dry Gin: bottle size is not a standard of fill",
+      "note": "Generated test label (demo_06.png). Built to come out needs correction: 800 mL is not a standard of fill for spirits (5.203(a)).",
       "image": "images/sample-06.png",
-      "key": "803723ac76824a17b8d537158da30dff13a935a4e28835a55c116d3d51862ce2",
+      "key": "852351fd10e78b1f98654e0989e7b5f7f0e43da5ffecb5e4686d0c9fbd579f2c",
       "application": {
-        "brand_name": "Quarry Vane Brewing Co.",
-        "class_type": "India Pale Ale",
-        "fanciful_name": ""
+        "brand_name": "Saffron Ledger Spirits",
+        "class_type": "London Dry Gin",
+        "fanciful_name": "",
+        "source": "domestic",
+        "applicant_name": "Saffron Ledger Spirits",
+        "origin": ""
       }
     },
     {
       "id": "sample-07",
-      "title": "India Pale Ale: no health warning found",
-      "note": "Generated test label (label_017.png). Built to come out needs review.",
+      "title": "Imported Tequila: no country of origin",
+      "note": "Generated test label (demo_07.png). Built to come out needs review: imported, and no country of origin on the label (19 CFR 134.11).",
       "image": "images/sample-07.png",
-      "key": "552d07fb932e791546d9ae89a28555e6a4872d62a5800166844d16b0949ffa87",
+      "key": "d20f2f8a8200c6f9c3a847be83f2255a1306d279614930088a8c113003f43bfd",
       "application": {
-        "brand_name": "Heron Paddock Beer Co.",
-        "class_type": "India Pale Ale",
-        "fanciful_name": ""
+        "brand_name": "Briar Compass Spirits",
+        "class_type": "Tequila",
+        "fanciful_name": "",
+        "source": "imported",
+        "applicant_name": "Agave Norte Imports",
+        "origin": "Mexico"
       }
     },
     {
       "id": "sample-08",
-      "title": "Gold Rum: brand differs from the application",
-      "note": "Generated test label (label_012.png). Built to come out needs correction.",
+      "title": "Red Table Wine over 14% alcohol",
+      "note": "Generated test label (demo_08.png). Built to come out needs correction: \"Red Table Wine\" at 14.5% (4.21(a)(5), 4.36(c)).",
       "image": "images/sample-08.png",
-      "key": "b0a7cb6b8ddeaaae27952a795f8d5da56e78d2739d3cb0a019a22196abacb040",
+      "key": "d043f8d6bebd2a18fe19723f1088f22303cd1e414412c8bc6a24e26256c341d8",
       "application": {
-        "brand_name": "Dapple Forge Spirits",
-        "class_type": "Gold Rum",
-        "fanciful_name": ""
+        "brand_name": "Mistral Anvil Winery",
+        "class_type": "Red Table Wine",
+        "fanciful_name": "",
+        "source": "domestic",
+        "applicant_name": "Mistral Anvil Winery",
+        "origin": ""
       }
     },
     {
       "id": "sample-09",
-      "title": "Lager Beer: brand differs from the application",
-      "note": "Generated test label (label_001.png). Built to come out needs review.",
+      "title": "Chardonnay: U.S. equivalent does not match the table",
+      "note": "Generated test label (demo_09.png). Built to come out needs correction: the table gives 25.4 (4.37(b)(1)).",
       "image": "images/sample-09.png",
-      "key": "fcd5cbf9d1fddba7ffd85e59a56dac3fc4d3714265539471d847f6b4238ecd05",
+      "key": "678ccbe10cad086f62c924b334c6e64a1dd0717dfeb54286fcb030dc3b22a789",
       "application": {
-        "brand_name": "Larkspur & Sable Brweing Co.",
+        "brand_name": "Pewter Lark Vineyards",
+        "class_type": "Chardonnay",
+        "fanciful_name": "",
+        "source": "domestic",
+        "applicant_name": "Pewter Lark Vineyards",
+        "origin": ""
+      }
+    },
+    {
+      "id": "sample-10",
+      "title": "Cabernet Sauvignon: no \"bottled by\" in the address",
+      "note": "Generated test label (demo_10.png). Built to come out needs review: no \"bottled by\" or \"packed by\" (4.35(a)(1)).",
+      "image": "images/sample-10.png",
+      "key": "9cd71a47051efb29a48dcbadc4cb881865e64a6c90bc9705c9bc7bc4dfa22266",
+      "application": {
+        "brand_name": "Mistral Anvil Winery",
+        "class_type": "Cabernet Sauvignon",
+        "fanciful_name": "",
+        "source": "domestic",
+        "applicant_name": "Mistral Anvil Winery",
+        "origin": ""
+      }
+    },
+    {
+      "id": "sample-11",
+      "title": "Lager Beer: net contents in the wrong form",
+      "note": "Generated test label (demo_11.png). Built to come out needs correction: 22 fl. oz. must read \"1 PINT 6 FL OZ\" (7.70(a)(3)).",
+      "image": "images/sample-11.png",
+      "key": "278521f0bb86eef565920e25aeda75649e9d94792384045706975724527286eb",
+      "application": {
+        "brand_name": "Tallow Ridge Beer Co.",
         "class_type": "Lager Beer",
-        "fanciful_name": ""
+        "fanciful_name": "",
+        "source": "domestic",
+        "applicant_name": "Tallow Ridge Beer Co.",
+        "origin": ""
+      }
+    },
+    {
+      "id": "sample-12",
+      "title": "Imported Stout: no country of origin",
+      "note": "Generated test label (demo_12.png). Built to come out needs review: imported, and no country of origin on the label (19 CFR 134.11).",
+      "image": "images/sample-12.png",
+      "key": "e16de095d91afbaa1cfde408c021e13260b4eb7d52446cc55d7a23eae9a2d643",
+      "application": {
+        "brand_name": "Saffron Ledger Brewery",
+        "class_type": "Stout",
+        "fanciful_name": "",
+        "source": "imported",
+        "applicant_name": "Harbor Lane Imports",
+        "origin": "Ireland"
+      }
+    },
+    {
+      "id": "sample-13",
+      "title": "Straight Rye Whiskey: warning heading not in capitals",
+      "note": "Generated test label (demo_13.png). Built to come out needs correction: warning heading not in capitals (16.22(a)(2)).",
+      "image": "images/sample-13.png",
+      "key": "6da3cd37a0369532559da12071f01b799c7227ed2d52bceed4177b16aae6e358",
+      "application": {
+        "brand_name": "Mistral Anvil Spirits",
+        "class_type": "Straight Rye Whiskey",
+        "fanciful_name": "",
+        "source": "domestic",
+        "applicant_name": "Mistral Anvil Spirits",
+        "origin": ""
+      }
+    },
+    {
+      "id": "sample-14",
+      "title": "Gold Rum: brand differs from the application",
+      "note": "Generated test label (demo_14.png). Built to come out needs review: filed brand is a one-letter variant.",
+      "image": "images/sample-14.png",
+      "key": "2b510bd30e84a11b97c200692d6e98c82ab6c90eee9c72c07576ef8d35cf482f",
+      "application": {
+        "brand_name": "Marow Gate Spirits",
+        "class_type": "Gold Rum",
+        "fanciful_name": "",
+        "source": "domestic",
+        "applicant_name": "Marrow Gate Spirits",
+        "origin": ""
       }
     }
   ]

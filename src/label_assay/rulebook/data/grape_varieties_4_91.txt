@@ -1,0 +1,352 @@
+# Grape variety names approved as type designations for American wines,
+# 27 CFR 4.91, eCFR as of 2026-12-04 (each name and each synonym in
+# parentheses, one per line). Used only to recognise a varietal wine label
+# as wine. Generated from the eCFR XML; do not edit by hand.
+Agawam
+Aglianico
+Albariño
+Albemarle
+Aleatico
+Alicante Bouschet
+Aligoté
+Alvarelhão
+Alvarinho
+Arneis
+Aurore
+Auxerrois
+Bacchus
+Baco blanc
+Baco noir
+Barbera
+Beacon
+Beclan
+Bellandais
+Beta
+Biancolella
+Black Corinth
+Black Malvoisie
+Black Monukka
+Black Muscat
+Black Pearl
+Blanc Du Bois
+Blaufränkisch
+Blaufränkish
+Blue Eye
+Bonarda
+Bountiful
+Brianna
+Burdin 11042
+Burdin 4672
+Burdin 5201
+Burgaw
+Burger
+Cabernet Diane
+Cabernet Doré
+Cabernet franc
+Cabernet Pfeffer
+Cabernet Sauvignon
+Calzin
+Campbell Early
+Canada Muscat
+Canaiolo
+Canaiolo Nero
+Captivator
+Carignan
+Carignane
+Carlos
+Carmenère
+Carmine
+Carnelian
+Cascade
+Castel 19-637
+Catawba
+Cayuga White
+Centurion
+Chambourcin
+Chancellor
+Charbono
+Chardonel
+Chardonnay
+Chasselas doré
+Chelois
+Chenin blanc
+Chief
+Chowan
+Cinsaut
+Clairette blanche
+Clinton
+Colobel
+Colombard
+Concord
+Conquistador
+Corot noir
+Cortese
+Corvina
+Couderc noir
+Counoise
+Cowart
+Creek
+Crimson Cabernet
+Cynthiana
+De Chaunac
+Dearing
+Delaware
+Diamond
+Dixie
+Dolcetto
+Doreen
+Dornfelder
+Dulcet
+Durif
+Dutchess
+Early Burgundy
+Early Muscat
+Edelweiss
+Eden
+Ehrenfelser
+Ellen Scott
+Elvira
+Emerald Riesling
+Erbaluce
+Favorite
+Feher Szagos
+Fern Munson
+Fernão Pires
+Fiano
+Flame Tokay
+Flora
+Florental
+Folle blanche
+Forastera
+Fredonia
+Freedom
+Freisa
+French Colombard
+Frontenac
+Frontenac gris
+Fry
+Fumé blanc
+Furmint
+Gamay noir
+Garnacha
+Garnacha blanca
+Garronet
+Geneva Red 7
+Gewürztraminer
+Gladwin 113
+Glennel
+Gold
+Golden Isles
+Golden Muscat
+Graciano
+Grand Noir
+Green Hungarian
+Grenache
+Grenache blanc
+Grenache noir
+Grignolino
+Grillo
+Gros Verdot
+Grüner Veltliner
+Helena
+Herbemont
+Higgins
+Horizon
+Hunt
+Interlaken
+Iona
+Isabella
+Island Belle
+Ives
+James
+Jewell
+Joannes Seyve 12-428
+Joannes Seyve 23-416
+Kay Gray
+Kerner
+Kleinberger
+La Crescent
+LaCrosse
+Lagrein
+Lake Emerald
+Lambrusco
+Landal
+Landot noir
+Lemberger
+Lenoir
+Limberger
+Louise Swenson
+Lucie Kuhlmann
+Léon Millot
+Madeline Angevine
+Magnolia
+Magoon
+Malbec
+Malvasia bianca
+Mammolo
+Marquette
+Marsanne
+Maréchal Foch
+Mataro
+Melody
+Melon
+Melon de Bourgogne
+Merlot
+Meunier
+Mish
+Mission
+Missouri Riesling
+Monastrell
+Mondeuse
+Montefiore
+Montepulciano
+Moore Early
+Morio-Muskat
+Moscato greco
+Mourvèdre
+Muscadelle
+Muscat blanc
+Muscat Canelli
+Muscat du Moulin
+Muscat Hamburg
+Muscat of Alexandria
+Muscat Ottonel
+Müller-Thurgau
+Münch
+Naples
+Nebbiolo
+Negrara
+Negro Amaro
+Nero d'Avola
+New York Muscat
+Niagara
+Noah
+Noble
+Noiret
+Norton
+Négrette
+Ontario
+Orange Muscat
+Palomino
+Pamlico
+Pedro Ximenes
+Peloursin
+Petit Bouschet
+Petit Manseng
+Petit Verdot
+Petite Sirah
+Peverella
+Picpoul
+Pinot blanc
+Pinot Grigio
+Pinot gris
+Pinot Meunier
+Pinot noir
+Pinotage
+Piquepoul blanc
+Prairie Star
+Precoce de Malingre
+Pride
+Primitivo
+Princess
+Ravat 34
+Ravat 51
+Ravat noir
+Rayon d'Or
+Redgate
+Refosco
+Regale
+Reliance
+Riesling
+Rkatsiteli
+Rkatziteli
+Roanoke
+Rondinella
+Rosette
+Roucaneuf
+Rougeon
+Roussanne
+Royalty
+Rubired
+Ruby Cabernet
+Sabrevois
+Sagrantino
+Saint Macaire
+Salem
+Salvador
+Sangiovese
+Sauvignon blanc
+Sauvignon gris
+Scarlet
+Scheurebe
+Sereksiya
+Seyval
+Seyval blanc
+Shiraz
+Siegerrebe
+Siegfried
+Southland
+Souzão
+St. Croix
+St. Laurent
+St. Pepin
+St. Vincent
+Steuben
+Stover
+Sugargate
+Sultanina
+Summit
+Suwannee
+Swenson Red
+Sylvaner
+Symphony
+Syrah
+Sémillon
+Tannat
+Tarheel
+Taylor
+Tempranillo
+Teroldego
+Thomas
+Thompson Seedless
+Thomspon Seedless
+Tinta Madeira
+Tinto cão
+Tocai Friulano
+Topsail
+Touriga
+Traminer
+Traminette
+Trebbiano
+Trousseau
+Trousseau gris
+Ugni blanc
+Valdepeñas
+Valdiguié
+Valerien
+Valiant
+Valvin Muscat
+Van Buren
+Veeblanc
+Veltliner
+Ventura
+Verdelet
+Verdelho
+Vergennes
+Vermentino
+Vidal blanc
+Vignoles
+Villard blanc
+Villard noir
+Vincent
+Viognier
+Vivant
+Watergate
+Welder
+Welsch Rizling
+White Riesling
+Wine King
+Yuga
+Zinfandel
+Zinthiana
+Zweigelt

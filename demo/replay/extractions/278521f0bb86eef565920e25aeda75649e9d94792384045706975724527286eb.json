@@ -1,27 +1,37 @@
 {
   "brand_name": {
-    "verbatim": "MISTRAL ANVIL SPIRITS",
+    "verbatim": "TALLOW RIDGE BEER CO.",
     "found": true,
-    "value": "MISTRAL ANVIL SPIRITS"
+    "value": "TALLOW RIDGE BEER CO."
   },
   "class_type": {
-    "verbatim": "Vodka",
+    "verbatim": "Lager Beer",
     "found": true,
-    "value": "Vodka"
+    "value": "Lager Beer"
   },
   "alcohol_content": {
-    "verbatim": "40% ALC/VOL 80 PROOF",
+    "verbatim": "5.2% ALC/VOL",
     "found": true,
-    "value": "40% ALC/VOL 80 PROOF"
+    "value": "5.2% ALC/VOL"
   },
   "net_contents": {
-    "verbatim": "1 L",
+    "verbatim": "22 FL OZ (650 mL)",
     "found": true,
-    "value": "1 L"
+    "value": "22 FL OZ (650 mL)"
   },
   "government_warning": {
     "verbatim": "GOVERNMENT WARNING: (1) According to the Surgeon General, women should not drink alcoholic beverages during pregnancy because of the risk of birth defects. (2) Consumption of alcoholic beverages impairs your ability to drive a car or operate machinery, and may cause health problems.",
     "found": true,
     "value": "GOVERNMENT WARNING: (1) According to the Surgeon General, women should not drink alcoholic beverages during pregnancy because of the risk of birth defects. (2) Consumption of alcoholic beverages impairs your ability to drive a car or operate machinery, and may cause health problems."
+  },
+  "name_address": {
+    "verbatim": "Brewed and Bottled by Tallow Ridge Beer Co., Denver, Colorado",
+    "found": true,
+    "value": "Brewed and Bottled by Tallow Ridge Beer Co., Denver, Colorado"
+  },
+  "country_of_origin": {
+    "verbatim": null,
+    "found": false,
+    "value": null
   }
 }

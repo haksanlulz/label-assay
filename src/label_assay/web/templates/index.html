@@ -34,6 +34,23 @@ finding carries its CFR citation.</p>
   <input type="text" id="class_type" name="class_type" required autocomplete="off"
          placeholder="e.g. Kentucky Straight Bourbon Whiskey">
 
+  <fieldset class="optional-fields">
+    <legend>Name, address and origin (optional)</legend>
+    <p class="hint">Filled in, these are checked against the label's name and address statement
+       and country of origin. Left blank, those checks are reported as not checked.</p>
+    <label for="source">Domestic or imported</label>
+    <select id="source" name="source">
+      <option value="" selected>Not filed</option>
+      <option value="domestic">Domestic</option>
+      <option value="imported">Imported</option>
+    </select>
+    <label for="applicant_name">Applicant name on the application</label>
+    <input type="text" id="applicant_name" name="applicant_name" autocomplete="off"
+           placeholder="e.g. Copper Harrow Distillery">
+    <label for="origin">Country of origin (imports)</label>
+    <input type="text" id="origin" name="origin" autocomplete="off" placeholder="e.g. France">
+  </fieldset>
+
   <button type="submit" data-busy-label="Checking&hellip;">Check the label</button>
 
   {# Revealed by submit-guard.js while the check runs; role="status" announces

@@ -22,12 +22,21 @@ class ExtractedField(BaseModel):
     value: str | None = Field(description="The value, lightly cleaned; null when not found.")
 
 
+def _not_read() -> ExtractedField:
+    return ExtractedField(verbatim=None, found=False, value=None)
+
+
 class Extraction(BaseModel):
     brand_name: ExtractedField
     class_type: ExtractedField
     alcohol_content: ExtractedField
     net_contents: ExtractedField
     government_warning: ExtractedField
+    # Added after the first five. They default to "not read" so extractions
+    # recorded before they existed still load; the checks that use them then
+    # hold for review instead of passing on text nobody read.
+    name_address: ExtractedField = Field(default_factory=_not_read)
+    country_of_origin: ExtractedField = Field(default_factory=_not_read)
 
 
 class ExtractorPort(Protocol):

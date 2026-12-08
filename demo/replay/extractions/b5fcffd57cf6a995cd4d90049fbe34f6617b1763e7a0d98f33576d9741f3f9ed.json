@@ -1,18 +1,18 @@
 {
   "brand_name": {
-    "verbatim": "LARKSPUR & SABLE DISTILLING CO.",
+    "verbatim": "EMBER SALLOW SPIRITS",
     "found": true,
-    "value": "LARKSPUR & SABLE DISTILLING CO."
+    "value": "EMBER SALLOW SPIRITS"
   },
   "class_type": {
-    "verbatim": "Gold Rum",
+    "verbatim": "Vodka",
     "found": true,
-    "value": "Gold Rum"
+    "value": "Vodka"
   },
   "alcohol_content": {
-    "verbatim": "48% ALC/VOL 104 PROOF",
+    "verbatim": "40% Alc./Vol. (84 Proof)",
     "found": true,
-    "value": "48% ALC/VOL 104 PROOF"
+    "value": "40% Alc./Vol. (84 Proof)"
   },
   "net_contents": {
     "verbatim": "750 mL",
@@ -23,5 +23,15 @@
     "verbatim": "GOVERNMENT WARNING: (1) According to the Surgeon General, women should not drink alcoholic beverages during pregnancy because of the risk of birth defects. (2) Consumption of alcoholic beverages impairs your ability to drive a car or operate machinery, and may cause health problems.",
     "found": true,
     "value": "GOVERNMENT WARNING: (1) According to the Surgeon General, women should not drink alcoholic beverages during pregnancy because of the risk of birth defects. (2) Consumption of alcoholic beverages impairs your ability to drive a car or operate machinery, and may cause health problems."
+  },
+  "name_address": {
+    "verbatim": "Distilled and Bottled by Ember Sallow Spirits, Louisville, Kentucky",
+    "found": true,
+    "value": "Distilled and Bottled by Ember Sallow Spirits, Louisville, Kentucky"
+  },
+  "country_of_origin": {
+    "verbatim": null,
+    "found": false,
+    "value": null
   }
 }

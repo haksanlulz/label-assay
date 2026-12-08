@@ -34,10 +34,15 @@ class _Evidence(_Strict):
     diff: list[tuple[str, str, str]]
 
 
+# A rule that does not apply to a case's label produces no finding; the
+# baseline says so explicitly, so "absent" is still a declared expectation.
+ABSENT = "absent"
+
+
 class _Case(_Strict):
     id: str = Field(min_length=1, max_length=100)
     input: _Input
-    expected: dict[str, Verdict]
+    expected: dict[str, Verdict | Literal["absent"]]
     expected_evidence: dict[str, _Evidence] = Field(min_length=1)
     verdict: Verdict
 
@@ -51,6 +56,13 @@ class _Manifest(_Strict):
 
 def load_manifest(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+# Every case's label carries the same name and address (not the brand, so it
+# cannot corroborate a brand the scan contradicts), filed for the same
+# domestic applicant, so the cases differ only in what they were built to test.
+_NAME_ADDRESS = "Bottled by Harbor Point Bottling Co., Louisville, KY"
+_APPLICANT = "Harbor Point Bottling Co."
 
 
 def _inputs(case: _Input, reference: str):
@@ -70,10 +82,11 @@ def _inputs(case: _Input, reference: str):
         brand_name=field(case.brand), class_type=field("Vodka"),
         alcohol_content=field(case.alcohol), net_contents=field("750 mL"),
         government_warning=field(warning),
+        name_address=field(_NAME_ADDRESS),
     )
     lines = None
     if case.ocr != "none":
-        texts = [case.brand, "Vodka", case.alcohol, "750 mL", warning]
+        texts = [case.brand, "Vodka", case.alcohol, "750 mL", _NAME_ADDRESS, warning]
         if case.ocr == "contradict_warning":
             texts[-1] = altered
         if case.ocr == "contradict_brand":
@@ -83,7 +96,9 @@ def _inputs(case: _Input, reference: str):
         if case.ocr == "contradict_alcohol":
             texts[2] = "40% ALC/VOL (90 PROOF)"
         lines = [OcrLine(text=text, confidence=0.99) for text in texts if text]
-    return extraction, Application(brand_name=case.application_brand, class_type="Vodka"), lines
+    application = Application(brand_name=case.application_brand, class_type="Vodka",
+                              source="domestic", applicant_name=_APPLICANT)
+    return extraction, application, lines
 
 
 def evaluate(raw: dict, *, verifier=verify) -> dict:
@@ -108,13 +123,15 @@ def evaluate(raw: dict, *, verifier=verify) -> dict:
     counts = Counter({verdict.value: 0 for verdict in Verdict})
     confusion = {rule: {expected.value: {actual.value: 0 for actual in Verdict}
                         for expected in Verdict} for rule in sorted(rules)}
+    absent_counts = {rule: 0 for rule in sorted(rules)}
     errors, outcomes = [], []
     for case in manifest.cases:
         extraction, application, lines = _inputs(case.input, reference)
         report = verifier(extraction, application, rulebook, ocr_lines=lines)
         actual_ids = [finding.rule_id for finding in report.findings]
+        present = {rule for rule, want in case.expected.items() if want != ABSENT}
         problems = []
-        if len(actual_ids) != len(set(actual_ids)) or set(actual_ids) != rules:
+        if len(actual_ids) != len(set(actual_ids)) or set(actual_ids) != present:
             problems.append("Missing, additional or duplicate rule findings")
         if report.rulebook_version != rulebook.version:
             problems.append("Report rulebook version changed")
@@ -127,7 +144,12 @@ def evaluate(raw: dict, *, verifier=verify) -> dict:
                 rule = by_rule[finding.rule_id]
                 if (finding.title, finding.citation) != (rule.title, rule.citation):
                     problems.append(f"{finding.rule_id}: title or legal citation changed")
-                expected = case.expected[finding.rule_id].value
+                if case.expected[finding.rule_id] == ABSENT:
+                    # A rule that should not have applied did: reported, not counted
+                    # in the confusion table, which has no "absent" column.
+                    problems.append(f"{finding.rule_id}: expected absent, got {actual}")
+                    continue
+                expected = Verdict(case.expected[finding.rule_id]).value
                 confusion[finding.rule_id][expected][actual] += 1
                 if actual != expected:
                     problems.append(f"{finding.rule_id}: expected {expected}, got {actual}")
@@ -135,6 +157,9 @@ def evaluate(raw: dict, *, verifier=verify) -> dict:
                     evidence = case.expected_evidence[finding.rule_id]
                     if (finding.detail, finding.diff) != (evidence.detail, evidence.diff):
                         problems.append(f"{finding.rule_id}: detail or text differences changed")
+        for rule, want in case.expected.items():
+            if want == ABSENT and rule not in actual_ids:
+                absent_counts[rule] += 1
         errors.extend(f"{case.id}: {problem}" for problem in problems)
         outcomes.append({"id": case.id, "passed": not problems,
                          "report": report.model_dump(mode="json")})
@@ -145,5 +170,6 @@ def evaluate(raw: dict, *, verifier=verify) -> dict:
         "baseline_sha256": hashlib.sha256(baseline.encode()).hexdigest(),
         "cases": len(outcomes), "decisions": sum(counts.values()),
         "actual_counts": dict(counts), "confusion_by_rule": confusion,
+        "absent_by_rule": absent_counts,
         "errors": errors, "outcomes": outcomes,
     }

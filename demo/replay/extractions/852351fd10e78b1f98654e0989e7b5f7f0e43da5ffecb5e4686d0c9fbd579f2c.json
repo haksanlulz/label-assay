@@ -1,0 +1,37 @@
+{
+  "brand_name": {
+    "verbatim": "SAFFRON LEDGER SPIRITS",
+    "found": true,
+    "value": "SAFFRON LEDGER SPIRITS"
+  },
+  "class_type": {
+    "verbatim": "London Dry Gin",
+    "found": true,
+    "value": "London Dry Gin"
+  },
+  "alcohol_content": {
+    "verbatim": "47.5% Alc./Vol. (95 Proof)",
+    "found": true,
+    "value": "47.5% Alc./Vol. (95 Proof)"
+  },
+  "net_contents": {
+    "verbatim": "800 mL",
+    "found": true,
+    "value": "800 mL"
+  },
+  "government_warning": {
+    "verbatim": "GOVERNMENT WARNING: (1) According to the Surgeon General, women should not drink alcoholic beverages during pregnancy because of the risk of birth defects. (2) Consumption of alcoholic beverages impairs your ability to drive a car or operate machinery, and may cause health problems.",
+    "found": true,
+    "value": "GOVERNMENT WARNING: (1) According to the Surgeon General, women should not drink alcoholic beverages during pregnancy because of the risk of birth defects. (2) Consumption of alcoholic beverages impairs your ability to drive a car or operate machinery, and may cause health problems."
+  },
+  "name_address": {
+    "verbatim": "Distilled and Bottled by Saffron Ledger Spirits, Bardstown, KY",
+    "found": true,
+    "value": "Distilled and Bottled by Saffron Ledger Spirits, Bardstown, KY"
+  },
+  "country_of_origin": {
+    "verbatim": null,
+    "found": false,
+    "value": null
+  }
+}

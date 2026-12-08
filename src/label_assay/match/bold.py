@@ -340,4 +340,17 @@ def check_warning_bold(image: bytes, ocr_lines) -> BoldFinding:
     head, body = gray[y0:y1, x0:split], gray[y0:y1, split:x1]
     if head.size == 0 or body.size == 0 or (x1 - split) < 10:
         return BoldFinding(BoldVerdict.REVIEW, "Not enough body text beside the heading to compare.", None)
-    return bold_ratio_verdict(head, body)
+    finding = bold_ratio_verdict(head, body)
+    if finding.verdict is BoldVerdict.NOT_BOLD and any(ln.rotation for ln in ocr_lines):
+        # The warning only read exactly after a rotation retry, so the upright
+        # pass may have read this line upside down: the OCR flips the text, but
+        # the box stays in the upright frame, and the split above then puts the
+        # heading's crop over the body text. That measurement may clear a
+        # heading, never convict one.
+        return BoldFinding(
+            BoldVerdict.REVIEW,
+            "The label reads rotated, so the heading's position on the line is "
+            "uncertain and its weight could not be compared; a person should check.",
+            finding.ratio,
+        )
+    return finding

@@ -5,23 +5,33 @@
     "value": "Marrow Gate Spirits"
   },
   "class_type": {
-    "verbatim": "Straight Rye Whiskey",
+    "verbatim": "Gold Rum",
     "found": true,
-    "value": "Straight Rye Whiskey"
+    "value": "Gold Rum"
   },
   "alcohol_content": {
-    "verbatim": "40% Alc./Vol. (80 Proof)",
+    "verbatim": "48% Alc./Vol. (96 Proof)",
     "found": true,
-    "value": "40% Alc./Vol. (80 Proof)"
+    "value": "48% Alc./Vol. (96 Proof)"
   },
   "net_contents": {
-    "verbatim": "750 mL",
+    "verbatim": "375 mL",
     "found": true,
-    "value": "750 mL"
+    "value": "375 mL"
   },
   "government_warning": {
     "verbatim": "GOVERNMENT WARNING: (1) According to the Surgeon General, women should not drink alcoholic beverages during pregnancy because of the risk of birth defects. (2) Consumption of alcoholic beverages impairs your ability to drive a car or operate machinery, and may cause health problems.",
     "found": true,
     "value": "GOVERNMENT WARNING: (1) According to the Surgeon General, women should not drink alcoholic beverages during pregnancy because of the risk of birth defects. (2) Consumption of alcoholic beverages impairs your ability to drive a car or operate machinery, and may cause health problems."
+  },
+  "name_address": {
+    "verbatim": "Distilled and Bottled by Marrow Gate Spirits, Louisville, Kentucky",
+    "found": true,
+    "value": "Distilled and Bottled by Marrow Gate Spirits, Louisville, Kentucky"
+  },
+  "country_of_origin": {
+    "verbatim": null,
+    "found": false,
+    "value": null
   }
 }

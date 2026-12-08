@@ -344,8 +344,8 @@ def test_batch_route_happy_path_end_to_end(monkeypatch: pytest.MonkeyPatch) -> N
     monkeypatch.setattr(webapp, "default_extractor", lambda _settings: fixture)
     buf = io.StringIO()
     writer = csv.writer(buf)
-    writer.writerow(["filename", "brand_name", "class_type"])
-    writer.writerow(["A.PNG", SPEC.filed_brand, SPEC.class_type])
+    writer.writerow(["filename", "brand_name", "class_type", "source", "applicant_name", "origin"])
+    writer.writerow(["A.PNG", SPEC.filed_brand, SPEC.class_type, SPEC.source, SPEC.applicant, SPEC.origin])
 
     # The context-managed client keeps one event loop alive across requests, so
     # the create_task background job actually runs between polls.

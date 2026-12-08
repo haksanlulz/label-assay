@@ -23,7 +23,13 @@ from label_assay.extract.base import Extraction
 # added deliberately, in code and here — never invented in a rule file. A test
 # pins this set equal to the engine's matcher registry, so a strategy that
 # loads but silently never runs cannot exist.
-KNOWN_STRATEGIES = frozenset({"verbatim", "brand_match", "abv_consistency", "warning_bold"})
+KNOWN_STRATEGIES = frozenset({
+    "verbatim", "brand_match", "abv_consistency", "warning_bold",
+    "alcohol_stated", "alcohol_form", "wine_range", "table_wine_limit", "malt_precision",
+    "low_alcohol_term", "class_type_match", "field_stated", "standard_of_fill",
+    "net_units", "malt_net_form", "wine_us_equivalent", "name_address_phrase",
+    "city_state", "applicant_match", "country_of_origin",
+})
 
 
 class Match(BaseModel):
@@ -35,14 +41,18 @@ class Match(BaseModel):
     strategy: str
     field: str                     # the extraction field this rule checks
     reference: str | None = None   # statutory text, for verbatim comparisons
+    # Other fields the finding also rests on. The legibility gate holds the
+    # finding when any of them is unconfirmed, not only ``field``.
+    also: list[str] = []
 
     @model_validator(mode="after")
     def _checkable(self) -> Match:
-        if self.field not in Extraction.model_fields:
-            raise ValueError(
-                f"match.field {self.field!r} is not a field the reader extracts; "
-                f"known: {sorted(Extraction.model_fields)}"
-            )
+        for name in (self.field, *self.also):
+            if name not in Extraction.model_fields:
+                raise ValueError(
+                    f"match field {name!r} is not a field the reader extracts; "
+                    f"known: {sorted(Extraction.model_fields)}"
+                )
         if self.strategy == "verbatim" and not (self.reference or "").strip():
             raise ValueError("a verbatim rule needs the reference text it is compared against")
         return self
@@ -57,6 +67,10 @@ class Rule(BaseModel):
     # glance cannot load.
     title: str = Field(min_length=1)
     citation: str = Field(min_length=1)  # required: an uncited rule cannot load
+    # The section for each class when the parts differ (spirits part 5, wine
+    # part 4, malt part 7). A finding carries its class's citation; ``citation``
+    # is the fallback and the one shown where no class applies.
+    citations: dict[Literal["spirits", "wine", "malt"], str] = {}
     # "all", or the classes infer_beverage_class can return. A rule listing
     # none, or a class that does not exist, would load and never run.
     beverage_classes: list[Literal["all", "spirits", "wine", "malt"]] = Field(min_length=1)
@@ -69,6 +83,20 @@ class Rule(BaseModel):
 
     def applies_to(self, beverage_class: str) -> bool:
         return "all" in self.beverage_classes or beverage_class in self.beverage_classes
+
+    def citation_for(self, beverage_class: str) -> str:
+        return self.citations.get(beverage_class, self.citation)
+
+    @model_validator(mode="after")
+    def _cited_where_it_runs(self) -> Rule:
+        # A per-class citation for a class the rule never runs on would be a
+        # citation nobody can see, and probably a typo for one it does.
+        stray = [c for c in self.citations if not self.applies_to(c)]
+        if stray:
+            raise ValueError(f"rule {self.id!r} cites classes it does not apply to: {stray}")
+        if any(not text.strip() for text in self.citations.values()):
+            raise ValueError(f"rule {self.id!r} has an empty per-class citation")
+        return self
 
 
 class Rulebook(BaseModel):

@@ -1,27 +1,37 @@
 {
   "brand_name": {
-    "verbatim": "Quarry Vane Brewing Co.",
+    "verbatim": "MISTRAL ANVIL SPIRITS",
     "found": true,
-    "value": "Quarry Vane Brewing Co."
+    "value": "MISTRAL ANVIL SPIRITS"
   },
   "class_type": {
-    "verbatim": "India Pale Ale",
+    "verbatim": "Straight Rye Whiskey",
     "found": true,
-    "value": "India Pale Ale"
+    "value": "Straight Rye Whiskey"
   },
   "alcohol_content": {
-    "verbatim": "Alc. 6.2% by Vol.",
+    "verbatim": "48% ALC/VOL 96 PROOF",
     "found": true,
-    "value": "Alc. 6.2% by Vol."
+    "value": "48% ALC/VOL 96 PROOF"
   },
   "net_contents": {
-    "verbatim": "355 mL",
+    "verbatim": "750 mL",
     "found": true,
-    "value": "355 mL"
+    "value": "750 mL"
   },
   "government_warning": {
     "verbatim": "Government Warning: (1) According to the Surgeon General, women should not drink alcoholic beverages during pregnancy because of the risk of birth defects. (2) Consumption of alcoholic beverages impairs your ability to drive a car or operate machinery, and may cause health problems.",
     "found": true,
     "value": "Government Warning: (1) According to the Surgeon General, women should not drink alcoholic beverages during pregnancy because of the risk of birth defects. (2) Consumption of alcoholic beverages impairs your ability to drive a car or operate machinery, and may cause health problems."
+  },
+  "name_address": {
+    "verbatim": "Distilled and Bottled by Mistral Anvil Spirits, Portland, OR",
+    "found": true,
+    "value": "Distilled and Bottled by Mistral Anvil Spirits, Portland, OR"
+  },
+  "country_of_origin": {
+    "verbatim": null,
+    "found": false,
+    "value": null
   }
 }

@@ -334,11 +334,16 @@ def test_result_page_names_every_finding_with_its_rule_title(
     # all four shipped rules must appear, whatever their verdicts.
     from label_assay.rulebook.loader import load_rulebook
 
-    resp = _post_check_with(monkeypatch, _read_extraction())
+    # A name-and-address statement is read, so the rules that check its parts
+    # run too: with none read, only the rule that says it is missing does.
+    resp = _post_check_with(monkeypatch, _read_extraction(
+        name_address=_read_field("Distilled and Bottled by Tamsin Row Distilling Co., Albany, NY")))
     assert resp.status_code == 200
     rendered = _texts_of_class(resp.text, "finding__title")
-    expected = [rule.title for rule in load_rulebook().rules]
-    assert len(expected) == 4  # warning wording, warning bold, brand, alcohol content
+    # Every rule that runs for this (spirits) label; the wine- and malt-only
+    # rules do not run on it and are not shown.
+    expected = [rule.title for rule in load_rulebook().rules_for("spirits")]
+    assert len(expected) == 15
     assert sorted(rendered) == sorted(expected)
     # The citation still renders in every finding head, beside the title.
     citations = _texts_of_class(resp.text, "finding__cite")

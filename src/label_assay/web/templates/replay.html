@@ -20,6 +20,9 @@ compliant, needs review, or needs correction, with the CFR citation behind every
       <dt>Brand filed</dt><dd>{{ sample.application.brand_name or "Not filed" }}</dd>
       {% if sample.application.fanciful_name %}<dt>Fanciful name filed</dt><dd>{{ sample.application.fanciful_name }}</dd>{% endif %}
       <dt>Class or type filed</dt><dd>{{ sample.application.class_type or "Not filed" }}</dd>
+      {% if sample.application.source %}<dt>Source filed</dt><dd>{{ sample.application.source|capitalize }}</dd>{% endif %}
+      {% if sample.application.applicant_name %}<dt>Applicant filed</dt><dd>{{ sample.application.applicant_name }}</dd>{% endif %}
+      {% if sample.application.origin %}<dt>Origin filed</dt><dd>{{ sample.application.origin }}</dd>{% endif %}
     </dl>
     <form method="post" action="/check/sample">
       <input type="hidden" name="sample_id" value="{{ sample.id }}">

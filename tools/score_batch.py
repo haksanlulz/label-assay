@@ -1,6 +1,6 @@
 """Score a generated corpus against its manifest, through a running instance's /batch.
 
-Uploads every label_*.png under --corpus with its applications.csv, waits for
+Uploads every image the manifest lists under --corpus with its applications.csv, waits for
 the batch, downloads the CSV export, and joins it to the generator's
 manifest.csv. A label is compliant when its expected verdict is pass (the plain
 compliant rows and the all-capitals body variant); every other row carries one
@@ -53,7 +53,8 @@ def main() -> int:
 
     with (args.corpus / "manifest.csv").open(encoding="utf-8", newline="") as handle:
         manifest = list(csv.DictReader(handle))
-    images = sorted(args.corpus.glob("label_*.png"))
+    images = [args.corpus / row["filename"] for row in manifest]
+    images = [path for path in images if path.exists()]
     applications = args.corpus / "applications.csv"
     if not manifest or len(images) != len(manifest) or not applications.exists():
         print(

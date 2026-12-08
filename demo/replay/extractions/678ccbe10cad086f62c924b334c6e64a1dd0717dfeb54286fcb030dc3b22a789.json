@@ -1,0 +1,37 @@
+{
+  "brand_name": {
+    "verbatim": "Pewter Lark Vineyards",
+    "found": true,
+    "value": "Pewter Lark Vineyards"
+  },
+  "class_type": {
+    "verbatim": "Chardonnay",
+    "found": true,
+    "value": "Chardonnay"
+  },
+  "alcohol_content": {
+    "verbatim": "Alcohol 11.5% by Volume",
+    "found": true,
+    "value": "Alcohol 11.5% by Volume"
+  },
+  "net_contents": {
+    "verbatim": "750 mL (25.0 FL. OZ.)",
+    "found": true,
+    "value": "750 mL (25.0 FL. OZ.)"
+  },
+  "government_warning": {
+    "verbatim": "GOVERNMENT WARNING: (1) According to the Surgeon General, women should not drink alcoholic beverages during pregnancy because of the risk of birth defects. (2) Consumption of alcoholic beverages impairs your ability to drive a car or operate machinery, and may cause health problems.",
+    "found": true,
+    "value": "GOVERNMENT WARNING: (1) According to the Surgeon General, women should not drink alcoholic beverages during pregnancy because of the risk of birth defects. (2) Consumption of alcoholic beverages impairs your ability to drive a car or operate machinery, and may cause health problems."
+  },
+  "name_address": {
+    "verbatim": "Vinted and Bottled by Pewter Lark Vineyards, Healdsburg, CA",
+    "found": true,
+    "value": "Vinted and Bottled by Pewter Lark Vineyards, Healdsburg, CA"
+  },
+  "country_of_origin": {
+    "verbatim": null,
+    "found": false,
+    "value": null
+  }
+}
