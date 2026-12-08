@@ -9,7 +9,7 @@ A blind read (Codex gpt-6.1-sol, history stripped) of the merged stack found 26 
 **Merged:** conflicts in CHANGELOG (both sections kept), `web/service.py` imports (both kept) and `verify/confidence.py` (#14's `_NUMERIC_FIELDS` and #10's `_NUMBER` kept).
 
 **Open:**
-- Whether to read the source's inverted names ("Korea, South", "Bahamas, The") in label order ("South Korea", "The Bahamas"). Today those labels go to review.
+- ~~Whether to read the source's inverted names ("Korea, South", "Bahamas, The") in label order ("South Korea", "The Bahamas").~~ Resolved (operator: "Yeah"): #15, merged as 37709a9.
 - The demo recording with `gpt-6.2-sol` needs the operator's approval of the paid run.
 
 ### 2026-12-07 — Scope ruled: daily-driver tool, then two demos (Fable 5.2)
