@@ -1,0 +1,789 @@
+{
+  "seed": 20261110,
+  "count": 100,
+  "labels": [
+    {
+      "filename": "label_000.png",
+      "defect": "proof_mismatch",
+      "expected_verdict": "fail",
+      "verdict": "fail",
+      "held_rules": []
+    },
+    {
+      "filename": "label_001.png",
+      "defect": "brand_mismatch",
+      "expected_verdict": "needs_review",
+      "verdict": "needs_review",
+      "held_rules": [
+        "health_warning_verbatim",
+        "brand_name_matches_application"
+      ]
+    },
+    {
+      "filename": "label_002.png",
+      "defect": "compliant",
+      "expected_verdict": "pass",
+      "verdict": "needs_review",
+      "held_rules": [
+        "health_warning_bold"
+      ]
+    },
+    {
+      "filename": "label_003.png",
+      "defect": "compliant",
+      "expected_verdict": "pass",
+      "verdict": "needs_review",
+      "held_rules": [
+        "health_warning_verbatim"
+      ]
+    },
+    {
+      "filename": "label_004.png",
+      "defect": "compliant",
+      "expected_verdict": "pass",
+      "verdict": "needs_review",
+      "held_rules": [
+        "alcohol_content_internally_consistent"
+      ]
+    },
+    {
+      "filename": "label_005.png",
+      "defect": "warning_title_case",
+      "expected_verdict": "fail",
+      "verdict": "fail",
+      "held_rules": []
+    },
+    {
+      "filename": "label_006.png",
+      "defect": "proof_mismatch",
+      "expected_verdict": "fail",
+      "verdict": "fail",
+      "held_rules": []
+    },
+    {
+      "filename": "label_007.png",
+      "defect": "compliant",
+      "expected_verdict": "pass",
+      "verdict": "pass",
+      "held_rules": []
+    },
+    {
+      "filename": "label_008.png",
+      "defect": "compliant",
+      "expected_verdict": "pass",
+      "verdict": "pass",
+      "held_rules": []
+    },
+    {
+      "filename": "label_009.png",
+      "defect": "compliant",
+      "expected_verdict": "pass",
+      "verdict": "pass",
+      "held_rules": []
+    },
+    {
+      "filename": "label_010.png",
+      "defect": "warning_not_bold",
+      "expected_verdict": "fail",
+      "verdict": "fail",
+      "held_rules": [
+        "health_warning_verbatim"
+      ]
+    },
+    {
+      "filename": "label_011.png",
+      "defect": "compliant",
+      "expected_verdict": "pass",
+      "verdict": "pass",
+      "held_rules": []
+    },
+    {
+      "filename": "label_012.png",
+      "defect": "brand_mismatch",
+      "expected_verdict": "fail",
+      "verdict": "fail",
+      "held_rules": []
+    },
+    {
+      "filename": "label_013.png",
+      "defect": "warning_title_case",
+      "expected_verdict": "fail",
+      "verdict": "fail",
+      "held_rules": []
+    },
+    {
+      "filename": "label_014.png",
+      "defect": "proof_mismatch",
+      "expected_verdict": "fail",
+      "verdict": "fail",
+      "held_rules": []
+    },
+    {
+      "filename": "label_015.png",
+      "defect": "warning_not_bold",
+      "expected_verdict": "fail",
+      "verdict": "fail",
+      "held_rules": []
+    },
+    {
+      "filename": "label_016.png",
+      "defect": "compliant",
+      "expected_verdict": "pass",
+      "verdict": "needs_review",
+      "held_rules": [
+        "alcohol_content_internally_consistent"
+      ]
+    },
+    {
+      "filename": "label_017.png",
+      "defect": "warning_missing",
+      "expected_verdict": "needs_review",
+      "verdict": "needs_review",
+      "held_rules": [
+        "health_warning_verbatim",
+        "health_warning_bold"
+      ]
+    },
+    {
+      "filename": "label_018.png",
+      "defect": "compliant",
+      "expected_verdict": "pass",
+      "verdict": "pass",
+      "held_rules": []
+    },
+    {
+      "filename": "label_019.png",
+      "defect": "compliant",
+      "expected_verdict": "pass",
+      "verdict": "pass",
+      "held_rules": []
+    },
+    {
+      "filename": "label_020.png",
+      "defect": "warning_altered_text",
+      "expected_verdict": "fail",
+      "verdict": "fail",
+      "held_rules": []
+    },
+    {
+      "filename": "label_021.png",
+      "defect": "warning_missing",
+      "expected_verdict": "needs_review",
+      "verdict": "needs_review",
+      "held_rules": [
+        "health_warning_verbatim",
+        "health_warning_bold"
+      ]
+    },
+    {
+      "filename": "label_022.png",
+      "defect": "warning_body_caps",
+      "expected_verdict": "pass",
+      "verdict": "pass",
+      "held_rules": []
+    },
+    {
+      "filename": "label_023.png",
+      "defect": "compliant",
+      "expected_verdict": "pass",
+      "verdict": "pass",
+      "held_rules": []
+    },
+    {
+      "filename": "label_024.png",
+      "defect": "proof_mismatch",
+      "expected_verdict": "fail",
+      "verdict": "fail",
+      "held_rules": []
+    },
+    {
+      "filename": "label_025.png",
+      "defect": "warning_not_bold",
+      "expected_verdict": "fail",
+      "verdict": "fail",
+      "held_rules": []
+    },
+    {
+      "filename": "label_026.png",
+      "defect": "proof_mismatch",
+      "expected_verdict": "fail",
+      "verdict": "fail",
+      "held_rules": [
+        "health_warning_bold"
+      ]
+    },
+    {
+      "filename": "label_027.png",
+      "defect": "brand_mismatch",
+      "expected_verdict": "needs_review",
+      "verdict": "needs_review",
+      "held_rules": [
+        "brand_name_matches_application"
+      ]
+    },
+    {
+      "filename": "label_028.png",
+      "defect": "compliant",
+      "expected_verdict": "pass",
+      "verdict": "needs_review",
+      "held_rules": [
+        "health_warning_verbatim"
+      ]
+    },
+    {
+      "filename": "label_029.png",
+      "defect": "compliant",
+      "expected_verdict": "pass",
+      "verdict": "pass",
+      "held_rules": []
+    },
+    {
+      "filename": "label_030.png",
+      "defect": "proof_mismatch",
+      "expected_verdict": "fail",
+      "verdict": "fail",
+      "held_rules": []
+    },
+    {
+      "filename": "label_031.png",
+      "defect": "warning_altered_text",
+      "expected_verdict": "fail",
+      "verdict": "fail",
+      "held_rules": []
+    },
+    {
+      "filename": "label_032.png",
+      "defect": "compliant",
+      "expected_verdict": "pass",
+      "verdict": "pass",
+      "held_rules": []
+    },
+    {
+      "filename": "label_033.png",
+      "defect": "compliant",
+      "expected_verdict": "pass",
+      "verdict": "pass",
+      "held_rules": []
+    },
+    {
+      "filename": "label_034.png",
+      "defect": "warning_missing",
+      "expected_verdict": "needs_review",
+      "verdict": "needs_review",
+      "held_rules": [
+        "health_warning_verbatim",
+        "health_warning_bold"
+      ]
+    },
+    {
+      "filename": "label_035.png",
+      "defect": "warning_altered_text",
+      "expected_verdict": "fail",
+      "verdict": "fail",
+      "held_rules": [
+        "alcohol_content_internally_consistent"
+      ]
+    },
+    {
+      "filename": "label_036.png",
+      "defect": "proof_mismatch",
+      "expected_verdict": "fail",
+      "verdict": "fail",
+      "held_rules": [
+        "health_warning_verbatim"
+      ]
+    },
+    {
+      "filename": "label_037.png",
+      "defect": "warning_title_case",
+      "expected_verdict": "fail",
+      "verdict": "fail",
+      "held_rules": [
+        "health_warning_bold"
+      ]
+    },
+    {
+      "filename": "label_038.png",
+      "defect": "warning_altered_text",
+      "expected_verdict": "fail",
+      "verdict": "fail",
+      "held_rules": [
+        "health_warning_bold"
+      ]
+    },
+    {
+      "filename": "label_039.png",
+      "defect": "warning_title_case",
+      "expected_verdict": "fail",
+      "verdict": "fail",
+      "held_rules": []
+    },
+    {
+      "filename": "label_040.png",
+      "defect": "compliant",
+      "expected_verdict": "pass",
+      "verdict": "needs_review",
+      "held_rules": [
+        "health_warning_verbatim"
+      ]
+    },
+    {
+      "filename": "label_041.png",
+      "defect": "warning_altered_text",
+      "expected_verdict": "fail",
+      "verdict": "fail",
+      "held_rules": [
+        "health_warning_bold"
+      ]
+    },
+    {
+      "filename": "label_042.png",
+      "defect": "compliant",
+      "expected_verdict": "pass",
+      "verdict": "needs_review",
+      "held_rules": [
+        "health_warning_bold"
+      ]
+    },
+    {
+      "filename": "label_043.png",
+      "defect": "brand_mismatch",
+      "expected_verdict": "fail",
+      "verdict": "fail",
+      "held_rules": []
+    },
+    {
+      "filename": "label_044.png",
+      "defect": "compliant",
+      "expected_verdict": "pass",
+      "verdict": "pass",
+      "held_rules": []
+    },
+    {
+      "filename": "label_045.png",
+      "defect": "compliant",
+      "expected_verdict": "pass",
+      "verdict": "pass",
+      "held_rules": []
+    },
+    {
+      "filename": "label_046.png",
+      "defect": "compliant",
+      "expected_verdict": "pass",
+      "verdict": "pass",
+      "held_rules": []
+    },
+    {
+      "filename": "label_047.png",
+      "defect": "warning_altered_text",
+      "expected_verdict": "fail",
+      "verdict": "fail",
+      "held_rules": []
+    },
+    {
+      "filename": "label_048.png",
+      "defect": "compliant",
+      "expected_verdict": "pass",
+      "verdict": "needs_review",
+      "held_rules": [
+        "health_warning_verbatim",
+        "health_warning_bold"
+      ]
+    },
+    {
+      "filename": "label_049.png",
+      "defect": "warning_not_bold",
+      "expected_verdict": "fail",
+      "verdict": "fail",
+      "held_rules": []
+    },
+    {
+      "filename": "label_050.png",
+      "defect": "warning_missing",
+      "expected_verdict": "needs_review",
+      "verdict": "needs_review",
+      "held_rules": [
+        "health_warning_verbatim",
+        "health_warning_bold"
+      ]
+    },
+    {
+      "filename": "label_051.png",
+      "defect": "compliant",
+      "expected_verdict": "pass",
+      "verdict": "pass",
+      "held_rules": []
+    },
+    {
+      "filename": "label_052.png",
+      "defect": "warning_not_bold",
+      "expected_verdict": "fail",
+      "verdict": "fail",
+      "held_rules": []
+    },
+    {
+      "filename": "label_053.png",
+      "defect": "compliant",
+      "expected_verdict": "pass",
+      "verdict": "pass",
+      "held_rules": []
+    },
+    {
+      "filename": "label_054.png",
+      "defect": "compliant",
+      "expected_verdict": "pass",
+      "verdict": "needs_review",
+      "held_rules": [
+        "health_warning_bold"
+      ]
+    },
+    {
+      "filename": "label_055.png",
+      "defect": "compliant",
+      "expected_verdict": "pass",
+      "verdict": "pass",
+      "held_rules": []
+    },
+    {
+      "filename": "label_056.png",
+      "defect": "brand_mismatch",
+      "expected_verdict": "needs_review",
+      "verdict": "needs_review",
+      "held_rules": [
+        "brand_name_matches_application"
+      ]
+    },
+    {
+      "filename": "label_057.png",
+      "defect": "compliant",
+      "expected_verdict": "pass",
+      "verdict": "pass",
+      "held_rules": []
+    },
+    {
+      "filename": "label_058.png",
+      "defect": "warning_missing",
+      "expected_verdict": "needs_review",
+      "verdict": "needs_review",
+      "held_rules": [
+        "health_warning_verbatim",
+        "health_warning_bold"
+      ]
+    },
+    {
+      "filename": "label_059.png",
+      "defect": "warning_title_case",
+      "expected_verdict": "fail",
+      "verdict": "fail",
+      "held_rules": [
+        "health_warning_bold"
+      ]
+    },
+    {
+      "filename": "label_060.png",
+      "defect": "compliant",
+      "expected_verdict": "pass",
+      "verdict": "pass",
+      "held_rules": []
+    },
+    {
+      "filename": "label_061.png",
+      "defect": "warning_body_caps",
+      "expected_verdict": "pass",
+      "verdict": "needs_review",
+      "held_rules": [
+        "health_warning_verbatim"
+      ]
+    },
+    {
+      "filename": "label_062.png",
+      "defect": "compliant",
+      "expected_verdict": "pass",
+      "verdict": "pass",
+      "held_rules": []
+    },
+    {
+      "filename": "label_063.png",
+      "defect": "compliant",
+      "expected_verdict": "pass",
+      "verdict": "pass",
+      "held_rules": []
+    },
+    {
+      "filename": "label_064.png",
+      "defect": "compliant",
+      "expected_verdict": "pass",
+      "verdict": "needs_review",
+      "held_rules": [
+        "alcohol_content_internally_consistent"
+      ]
+    },
+    {
+      "filename": "label_065.png",
+      "defect": "warning_not_bold",
+      "expected_verdict": "fail",
+      "verdict": "fail",
+      "held_rules": []
+    },
+    {
+      "filename": "label_066.png",
+      "defect": "compliant",
+      "expected_verdict": "pass",
+      "verdict": "pass",
+      "held_rules": []
+    },
+    {
+      "filename": "label_067.png",
+      "defect": "compliant",
+      "expected_verdict": "pass",
+      "verdict": "pass",
+      "held_rules": []
+    },
+    {
+      "filename": "label_068.png",
+      "defect": "compliant",
+      "expected_verdict": "pass",
+      "verdict": "pass",
+      "held_rules": []
+    },
+    {
+      "filename": "label_069.png",
+      "defect": "warning_missing",
+      "expected_verdict": "needs_review",
+      "verdict": "needs_review",
+      "held_rules": [
+        "health_warning_verbatim",
+        "health_warning_bold"
+      ]
+    },
+    {
+      "filename": "label_070.png",
+      "defect": "compliant",
+      "expected_verdict": "pass",
+      "verdict": "pass",
+      "held_rules": []
+    },
+    {
+      "filename": "label_071.png",
+      "defect": "compliant",
+      "expected_verdict": "pass",
+      "verdict": "pass",
+      "held_rules": []
+    },
+    {
+      "filename": "label_072.png",
+      "defect": "compliant",
+      "expected_verdict": "pass",
+      "verdict": "pass",
+      "held_rules": []
+    },
+    {
+      "filename": "label_073.png",
+      "defect": "warning_not_bold",
+      "expected_verdict": "fail",
+      "verdict": "fail",
+      "held_rules": []
+    },
+    {
+      "filename": "label_074.png",
+      "defect": "warning_altered_text",
+      "expected_verdict": "fail",
+      "verdict": "fail",
+      "held_rules": []
+    },
+    {
+      "filename": "label_075.png",
+      "defect": "compliant",
+      "expected_verdict": "pass",
+      "verdict": "pass",
+      "held_rules": []
+    },
+    {
+      "filename": "label_076.png",
+      "defect": "warning_title_case",
+      "expected_verdict": "fail",
+      "verdict": "needs_review",
+      "held_rules": [
+        "health_warning_verbatim",
+        "health_warning_bold"
+      ]
+    },
+    {
+      "filename": "label_077.png",
+      "defect": "compliant",
+      "expected_verdict": "pass",
+      "verdict": "pass",
+      "held_rules": []
+    },
+    {
+      "filename": "label_078.png",
+      "defect": "warning_not_bold",
+      "expected_verdict": "fail",
+      "verdict": "fail",
+      "held_rules": []
+    },
+    {
+      "filename": "label_079.png",
+      "defect": "warning_altered_text",
+      "expected_verdict": "fail",
+      "verdict": "fail",
+      "held_rules": []
+    },
+    {
+      "filename": "label_080.png",
+      "defect": "brand_mismatch",
+      "expected_verdict": "fail",
+      "verdict": "fail",
+      "held_rules": []
+    },
+    {
+      "filename": "label_081.png",
+      "defect": "proof_mismatch",
+      "expected_verdict": "fail",
+      "verdict": "fail",
+      "held_rules": []
+    },
+    {
+      "filename": "label_082.png",
+      "defect": "compliant",
+      "expected_verdict": "pass",
+      "verdict": "needs_review",
+      "held_rules": [
+        "health_warning_bold"
+      ]
+    },
+    {
+      "filename": "label_083.png",
+      "defect": "compliant",
+      "expected_verdict": "pass",
+      "verdict": "pass",
+      "held_rules": []
+    },
+    {
+      "filename": "label_084.png",
+      "defect": "warning_not_bold",
+      "expected_verdict": "fail",
+      "verdict": "fail",
+      "held_rules": []
+    },
+    {
+      "filename": "label_085.png",
+      "defect": "brand_mismatch",
+      "expected_verdict": "needs_review",
+      "verdict": "needs_review",
+      "held_rules": [
+        "brand_name_matches_application"
+      ]
+    },
+    {
+      "filename": "label_086.png",
+      "defect": "compliant",
+      "expected_verdict": "pass",
+      "verdict": "pass",
+      "held_rules": []
+    },
+    {
+      "filename": "label_087.png",
+      "defect": "compliant",
+      "expected_verdict": "pass",
+      "verdict": "needs_review",
+      "held_rules": [
+        "health_warning_verbatim"
+      ]
+    },
+    {
+      "filename": "label_088.png",
+      "defect": "compliant",
+      "expected_verdict": "pass",
+      "verdict": "needs_review",
+      "held_rules": [
+        "health_warning_verbatim"
+      ]
+    },
+    {
+      "filename": "label_089.png",
+      "defect": "warning_title_case",
+      "expected_verdict": "fail",
+      "verdict": "fail",
+      "held_rules": []
+    },
+    {
+      "filename": "label_090.png",
+      "defect": "compliant",
+      "expected_verdict": "pass",
+      "verdict": "pass",
+      "held_rules": []
+    },
+    {
+      "filename": "label_091.png",
+      "defect": "compliant",
+      "expected_verdict": "pass",
+      "verdict": "pass",
+      "held_rules": []
+    },
+    {
+      "filename": "label_092.png",
+      "defect": "warning_missing",
+      "expected_verdict": "needs_review",
+      "verdict": "needs_review",
+      "held_rules": [
+        "health_warning_verbatim",
+        "health_warning_bold"
+      ]
+    },
+    {
+      "filename": "label_093.png",
+      "defect": "warning_title_case",
+      "expected_verdict": "fail",
+      "verdict": "fail",
+      "held_rules": []
+    },
+    {
+      "filename": "label_094.png",
+      "defect": "compliant",
+      "expected_verdict": "pass",
+      "verdict": "pass",
+      "held_rules": []
+    },
+    {
+      "filename": "label_095.png",
+      "defect": "compliant",
+      "expected_verdict": "pass",
+      "verdict": "pass",
+      "held_rules": []
+    },
+    {
+      "filename": "label_096.png",
+      "defect": "warning_missing",
+      "expected_verdict": "needs_review",
+      "verdict": "needs_review",
+      "held_rules": [
+        "health_warning_verbatim",
+        "health_warning_bold"
+      ]
+    },
+    {
+      "filename": "label_097.png",
+      "defect": "warning_title_case",
+      "expected_verdict": "fail",
+      "verdict": "fail",
+      "held_rules": []
+    },
+    {
+      "filename": "label_098.png",
+      "defect": "compliant",
+      "expected_verdict": "pass",
+      "verdict": "needs_review",
+      "held_rules": [
+        "health_warning_bold"
+      ]
+    },
+    {
+      "filename": "label_099.png",
+      "defect": "brand_mismatch",
+      "expected_verdict": "fail",
+      "verdict": "fail",
+      "held_rules": []
+    }
+  ]
+}
