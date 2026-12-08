@@ -2,7 +2,7 @@
   "brand_name": {
     "verbatim": "MISTRAL ANVIL WINERY",
     "found": true,
-    "value": "MISTRAL ANVIL WINERY"
+    "value": "Mistral Anvil Winery"
   },
   "class_type": {
     "verbatim": "Red Table Wine",
@@ -20,9 +20,9 @@
     "value": "1 L"
   },
   "government_warning": {
-    "verbatim": "GOVERNMENT WARNING: (1) According to the Surgeon General, women should not drink alcoholic beverages during pregnancy because of the risk of birth defects. (2) Consumption of alcoholic beverages impairs your ability to drive a car or operate machinery, and may cause health problems.",
+    "verbatim": "GOVERNMENT WARNING: (1)\nAccording to the Surgeon General,\nwomen should not drink alcoholic\nbeverages during pregnancy\nbecause of the risk of birth defects.\n(2) Consumption of alcoholic\nbeverages impairs your ability to\ndrive a car or operate machinery,\nand may cause health problems.",
     "found": true,
-    "value": "GOVERNMENT WARNING: (1) According to the Surgeon General, women should not drink alcoholic beverages during pregnancy because of the risk of birth defects. (2) Consumption of alcoholic beverages impairs your ability to drive a car or operate machinery, and may cause health problems."
+    "value": null
   },
   "name_address": {
     "verbatim": "Cellared and Bottled by Mistral Anvil Winery, Dundee, Oregon",

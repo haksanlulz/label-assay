@@ -20,9 +20,9 @@
     "value": "375 mL"
   },
   "government_warning": {
-    "verbatim": "GOVERNMENT WARNING: (1) According to the Surgeon General, women should not drink alcoholic beverages during pregnancy because of the risk of birth defects. (2) Consumption of alcoholic beverages impairs your ability to drive a car or operate machinery, and may cause health problems.",
+    "verbatim": "GOVERNMENT WARNING: (1) According\nto the Surgeon General, women should not\ndrink alcoholic beverages during pregnancy\nbecause of the risk of birth defects. (2)\nConsumption of alcoholic beverages\nimpairs your ability to drive a car or operate\nmachinery, and may cause health problems.",
     "found": true,
-    "value": "GOVERNMENT WARNING: (1) According to the Surgeon General, women should not drink alcoholic beverages during pregnancy because of the risk of birth defects. (2) Consumption of alcoholic beverages impairs your ability to drive a car or operate machinery, and may cause health problems."
+    "value": null
   },
   "name_address": {
     "verbatim": "Imported by Agave Norte Imports, San Antonio, TX",
