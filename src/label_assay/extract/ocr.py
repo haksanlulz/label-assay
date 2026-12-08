@@ -190,6 +190,69 @@ def _engine():
     return build_engine(engine_options())
 
 
+# Magnifications for a second look at one strip. Two, because the strip is only
+# believed when both come back with the same characters.
+_REREAD_SCALES = (1, 2)
+
+
+def reread_boxes(
+    image: bytes, boxes: list[tuple[int, int, int, int]], *, background: bool = False
+) -> list[OcrLine | None]:
+    """Read each (left, top, right, bottom) strip of the upright image as one
+    line of text, skipping detection, and answer only where two magnified reads
+    agree character for character (letters and digits, case ignored).
+
+    The full-page read finds lines with a detector and then recognises each
+    crop it cut. Both steps lose text that is plainly on the label: the
+    detector drops a whole line now and then, and its crop is tight enough
+    that a "1" comes back as "l". Recognition alone, on a strip with a few
+    pixels of margin, reads those lines. A strip is one recognition pass per
+    magnification and no detection, so a handful of strips cost a fraction of
+    one full read.
+
+    ``None`` for a strip means it was blank, or the two reads differed: one
+    read is not a second opinion. The returned box is the strip, in the upright
+    image's own coordinates. Boxes are clipped to the image; an empty one
+    answers ``None``. All strips are read under one turn at the engine, which
+    is short enough to keep the wait bound for an interactive check.
+    """
+    import numpy as np
+    from PIL import Image
+
+    from label_assay.extract.images import open_bounded
+
+    if not boxes:
+        return []
+    out: list[OcrLine | None] = []
+    with _engine_slot(background):
+        rgb = open_bounded(image).convert("RGB")
+        for left, top, right, bottom in boxes:
+            left, top = max(0, int(left)), max(0, int(top))
+            right, bottom = min(rgb.width, int(right)), min(rgb.height, int(bottom))
+            if right - left < 4 or bottom - top < 4:
+                out.append(None)
+                continue
+            strip = rgb.crop((left, top, right, bottom))
+            reads: list[tuple[str, float]] = []
+            for scale in _REREAD_SCALES:
+                bigger = strip.resize((strip.width * scale, strip.height * scale), Image.Resampling.LANCZOS)
+                result, _elapsed = _engine()(np.asarray(bigger), use_det=False, use_cls=False, use_rec=True)
+                if not result:
+                    break
+                reads.append((str(result[0][0]).strip(), float(result[0][1])))
+            keys = {"".join(ch for ch in text.casefold() if ch.isalnum()) for text, _score in reads}
+            if len(reads) < len(_REREAD_SCALES) or len(keys) != 1 or not next(iter(keys)):
+                out.append(None)
+                continue
+            out.append(OcrLine(
+                text=reads[0][0],
+                confidence=min(score for _text, score in reads),
+                box=((float(left), float(top)), (float(right), float(top)),
+                     (float(right), float(bottom)), (float(left), float(bottom))),
+            ))
+    return out
+
+
 def read_lines(image: bytes, *, background: bool = False, rotation: int = 0) -> list[OcrLine]:
     """Detected text lines with per-line confidence, top-to-bottom as returned.
 
