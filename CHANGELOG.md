@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased, 2026-12-07
+
+- A second look at scan lines the first read left unconfirmed. When the scan located the warning but does not contain it exactly, each statement line that is not a stretch of the statute, and each line-sized gap where the detector dropped a line, is read again as a magnified strip; the read is used only when two magnifications agree, every strip is a stretch of the statute, and the assembled read then contains it exactly. A short field the scan did not corroborate (an alcohol statement read "8o") gets the same second read of its one line. Nothing lowers the bar: a changed letter on the label reads back changed.
+- The bold check cuts the heading from the body at the printed word gap after "WARNING:" instead of by character count, which cut inside a bold heading and diluted its measurement. The 1.30 bar is unchanged.
+- An alcohol number written straight after an abbreviation's period ("Vol.80") is read as a number.
+- `tools/score_perfect_reader.py` scores the generated corpus through the real check path with the reader replaced by ground truth, with no model call. On the 100 labels: compliant held for review 15 to 1, no false pass, no false fail (`docs/evaluation/perfect-reader-2026-12-07/`).
+
 ## Unreleased, 2026-11-12
 
 - The OCR engine's thread pool follows the CPUs the container may use (cgroup quota, or the visible cores), not the host's core count. `OCR_THREADS` overrides it; `/health` reports `ocr_threads`.
