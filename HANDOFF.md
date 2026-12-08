@@ -1,3 +1,21 @@
+### 2026-12-07 — Scope ruled: daily-driver tool, then two demos (Fable 5.2)
+
+**Status:** Ruled, not started.
+
+**Ruling (operator, 2026-12-07, verbatim):** "basically as if i was really doing this as a standalone tool for official everyday government use, the goal would be for this to be usable and up to snuff as a daily driver tool". The original five-day limit no longer applies ("we don't care about the gov's contraints to a week, let's get it fully working first for the sake of a demo").
+
+**In scope, all four chosen:**
+1. Wine (27 CFR Part 4) and malt (Part 7) per-class rules and citations; today the brand and alcohol rules cite Part 5 only.
+2. Missing field checks: net contents and class/type are read but no rule uses them; bottler name and address and country of origin are not read.
+3. Fewer needless reviews: in the 2026-11-10 run 24 of 50 compliant labels were held because OCR did not confirm the warning word for word. Raise the pass rate with no new false pass.
+4. Ship the local-only features: revision compare, human review records, the offline evaluation gate in CI.
+
+**Demos, after the app is finished:** a replay mode on the free Space (real rules engine and OCR, model step replayed, no API spend) and a recorded demo on studioegregori.com built from a kept run.
+
+**Repo state:** `haksanlulz/label-assay` unarchived 2026-12-07 on the operator's word (`gh repo view` reads `PUBLIC archived=false`). The hosted Space answered 503 the same day; restarting it is the operator's account.
+
+**Unchanged rule:** every regulatory value is verified against eCFR or the U.S. Code, never taken from a model.
+
 ### 2026-11-12 — Why live checks ran 7 to 8 s, and the 100 labels re-scored (Fable 5.2)
 
 Three code commits on `a2160cb`, merged to `main` and pushed on 2026-11-12 (owner's call). **Deployed and timed on the Space the same day:** `/health` answered `ocr_threads: 2` about 30 s after the workflow went green, `tools/verify_deploy.py` passed against the live URL (3.9 s on the instance), and 22 live checks over the 11 registry labels took a median 3.5 s and at most 3.9 s from a client, none over 5 s. The filing with the misprinted heading took 3.5 and 3.7 s; it had taken 6.9 to 8.4 s on the build before.
