@@ -1,15 +1,15 @@
-# Label-vs-application and label-internal consistency checks.
+# Label-vs-application and label-internal checks, per class.
 #
-# Citations here are the distilled-spirits sections (Part 5); the wine (Part 4)
-# and malt (Part 7) equivalents are added with their own per-class rules when
-# those classes are wired. The test corpus spans spirits, wine, and malt, so
-# findings on non-spirits labels currently carry the Part 5 citation (a known
-# limitation, see docs/DESIGN.md "Per-class citations").
+# Every section cited here was read in the eCFR text of title 27 (and title 19
+# part 134) as of 2026-12-04. `citation` is the distilled-spirits section (part
+# 5) and the fallback; `citations` gives each class its own part (wine part 4,
+# malt part 7) where they differ. A finding carries its class's citation.
 
 rules:
   - id: brand_name_matches_application
     title: "Brand Name Matches the Application"
-    citation: 27 CFR 5.64
+    citation: 27 CFR 5.64(a)
+    citations: {spirits: "27 CFR 5.64(a)", wine: "27 CFR 4.33(a)", malt: "27 CFR 7.64(a)"}
     beverage_classes: [all]
     severity: fail
     description: >-
@@ -24,8 +24,8 @@ rules:
 
   - id: alcohol_content_internally_consistent
     title: "Alcohol Content Is Internally Consistent"
-    citation: 27 CFR 5.65
-    beverage_classes: [all]
+    citation: 27 CFR 5.65(b)(1)(i), 5.1
+    beverage_classes: [spirits]
     severity: fail
     description: >-
       When a proof statement accompanies the alcohol content, the proof must
@@ -35,3 +35,253 @@ rules:
     match:
       strategy: abv_consistency
       field: alcohol_content
+
+  - id: alcohol_content_stated
+    title: "Alcohol Content Is Stated"
+    citation: 27 CFR 5.65(a)
+    citations: {spirits: "27 CFR 5.65(a)", wine: "27 CFR 4.36(a)", malt: "27 CFR 7.65(a)"}
+    beverage_classes: [all]
+    severity: fail
+    description: >-
+      Spirits must state alcohol content (5.65(a)). Wine must over 14%, and at
+      14% or under may leave it off when designated "table" or "light" wine
+      (4.36(a)). For malt it is optional unless alcohol comes from added
+      flavors (7.63(a)(3), 7.65(a)), which a label cannot show, so a malt label
+      is never held for leaving it off. Not read is held, never failed.
+    match:
+      strategy: alcohol_stated
+      field: alcohol_content
+      also: [class_type]
+
+  - id: alcohol_statement_form
+    title: "Alcohol Statement Is in an Allowed Form"
+    citation: 27 CFR 5.65(b)(2)-(3)
+    citations: {spirits: "27 CFR 5.65(b)(2)-(3)", wine: "27 CFR 4.36(b)", malt: "27 CFR 7.65(b)(3)-(4)"}
+    beverage_classes: [all]
+    severity: fail
+    description: >-
+      Spirits and malt: "Alcohol __ percent by volume", "__ percent alcohol by
+      volume" or "Alcohol by volume __ percent", with "alc", "%", "/" for "by"
+      and "vol" as the only short forms. Wine: "Alcohol __% by volume" or a
+      range, "or similar appropriate phrase", with "alc" and "vol" as the only
+      short forms, as a percentage by volume "and not otherwise". A statement
+      that does not fit is held for a person, since "similar appropriate
+      phrase" is a judgment; a wine statement in proof fails.
+    match:
+      strategy: alcohol_form
+      field: alcohol_content
+
+  - id: wine_alcohol_range
+    title: "Wine Alcohol Range Is Within the Limit"
+    citation: 27 CFR 4.36(b)(2)
+    beverage_classes: [wine]
+    severity: fail
+    description: >-
+      A range statement may span at most 2 percentage points for wine over 14%
+      and at most 3 for wine at 14% or under.
+    match:
+      strategy: wine_range
+      field: alcohol_content
+
+  - id: table_wine_alcohol_limit
+    title: "Table or Light Wine Is Within Its Alcohol Limit"
+    citation: 27 CFR 4.21(a)(5), 4.21(e)(6), 4.36(c)
+    beverage_classes: [wine]
+    severity: fail
+    description: >-
+      Table wine and light wine have an alcohol content not over 14 percent by
+      volume, and an alcohol statement must correctly indicate the class and
+      type. A label designated table or light wine that states more fails.
+    match:
+      strategy: table_wine_limit
+      field: alcohol_content
+      also: [class_type]
+
+  - id: malt_alcohol_precision
+    title: "Malt Alcohol Content Is to the Nearest Tenth"
+    citation: 27 CFR 7.65(b)(2)
+    beverage_classes: [malt]
+    severity: fail
+    description: >-
+      At 0.5% alcohol by volume and over, a malt beverage's alcohol content is
+      stated to the nearest one-tenth of a percentage point. Two or more
+      decimal places fail.
+    match:
+      strategy: malt_precision
+      field: alcohol_content
+
+  - id: malt_low_alcohol_term
+    title: "Low or Reduced Alcohol Claim Is Within Its Limit"
+    citation: 27 CFR 7.65(d)
+    beverage_classes: [malt]
+    severity: fail
+    description: >-
+      "Low alcohol" and "reduced alcohol" may be used only on malt beverages
+      under 2.5% alcohol by volume. Read in the brand, the class and type and
+      the alcohol statement.
+    match:
+      strategy: low_alcohol_term
+      field: alcohol_content
+      also: [class_type, brand_name]
+
+  - id: class_type_matches_application
+    title: "Class and Type Matches the Application"
+    citation: 27 CFR 5.63(a)(2)
+    citations: {spirits: "27 CFR 5.63(a)(2)", wine: "27 CFR 4.32(a)(2), 4.34(a)", malt: "27 CFR 7.63(a)(2)"}
+    beverage_classes: [all]
+    severity: fail
+    description: >-
+      The class and type designation is on the label and agrees with the
+      application. Agreement passes. Missing or different is held, since a
+      wine may carry a grape variety in place of its class (4.34(a)); only a
+      label naming a different commodity than the application (whisky filed,
+      wine on the label) fails.
+    match:
+      strategy: class_type_match
+      field: class_type
+
+  - id: net_contents_stated
+    title: "Net Contents Is Stated"
+    citation: 27 CFR 5.63(b)(2), 5.70(a)
+    citations: {spirits: "27 CFR 5.63(b)(2), 5.70(a)", wine: "27 CFR 4.32(b)(2), 4.37(a)", malt: "27 CFR 7.63(a)(5), 7.70(a)"}
+    beverage_classes: [all]
+    severity: fail
+    description: >-
+      A net contents statement is required. Not read is held, never failed: all
+      three parts let it be blown, embossed or moulded into the container.
+    match:
+      strategy: field_stated
+      field: net_contents
+
+  - id: standard_of_fill
+    title: "Size Is an Authorized Standard of Fill"
+    citation: 27 CFR 5.203(a)
+    citations: {spirits: "27 CFR 5.203(a)", wine: "27 CFR 4.72, 4.70(b)"}
+    beverage_classes: [spirits, wine]
+    severity: fail
+    description: >-
+      The metric size is one of the 25 authorized standards of fill (spirits
+      5.203(a); wine 4.72(a)), or for wine 4 liters and up in even liters
+      (4.72(b)). Not applied to sake or to wine at 18 liters and over (4.70(b)).
+      Malt beverages have no standards of fill.
+    match:
+      strategy: standard_of_fill
+      field: net_contents
+
+  - id: net_contents_units
+    title: "Net Contents Is in the Required Units"
+    citation: 27 CFR 5.70(a)
+    citations: {spirits: "27 CFR 5.70(a)", wine: "27 CFR 4.37(a)", malt: "27 CFR 7.70(a), (c)"}
+    beverage_classes: [all]
+    severity: fail
+    description: >-
+      Spirits and wine state net contents in metric measure; U.S. measure alone
+      is held for a person. Malt beverages state U.S. measure, with metric only
+      in addition, so a malt label in metric alone fails.
+    match:
+      strategy: net_units
+      field: net_contents
+
+  - id: malt_net_contents_form
+    title: "Malt Net Contents Is in the Prescribed Form"
+    citation: 27 CFR 7.70(a)-(b)
+    beverage_classes: [malt]
+    severity: fail
+    description: >-
+      Under a pint, fluid ounces or fractions of a pint; one pint, one quart or
+      one gallon so stated; between a pint and a quart, fractions of a quart or
+      pints and fluid ounces; between a quart and a gallon, fractions of a
+      gallon or quarts, pints and fluid ounces; over a gallon, gallons and
+      fractions; fractions in lowest terms. So "22 FL OZ" must read "1 PINT 6
+      FL OZ". Unit relations (16 fluid ounces to the pint, 2 pints to the
+      quart, 4 quarts to the gallon) from NIST Handbook 44, 2026 edition,
+      Appendix C, pages C-6 and C-15.
+    match:
+      strategy: malt_net_form
+      field: net_contents
+
+  - id: wine_us_equivalent
+    title: "Wine U.S. Equivalent Matches the Table"
+    citation: 27 CFR 4.37(b)(1)
+    beverage_classes: [wine]
+    severity: fail
+    description: >-
+      When a wine shows the U.S. equivalent of a metric standard of fill, the
+      fluid ounces must be the figure in table 1 to 4.37(b)(1) (750 mL is 25.4
+      fl. oz.).
+    match:
+      strategy: wine_us_equivalent
+      field: net_contents
+
+  - id: name_address_stated
+    title: "Name and Address Is Stated"
+    citation: 27 CFR 5.63(b)(1)
+    citations: {spirits: "27 CFR 5.63(b)(1)", wine: "27 CFR 4.32(b)(1)", malt: "27 CFR 7.63(a)(4)"}
+    beverage_classes: [all]
+    severity: fail
+    description: >-
+      The name and address of the bottler, producer or importer is required.
+      Not read is held, never failed (for malt it may be moulded into the
+      container, 7.63(a)(4)).
+    match:
+      strategy: field_stated
+      field: name_address
+
+  - id: name_address_phrase
+    title: "Name and Address Carries the Required Phrase"
+    citation: 27 CFR 5.66(b), 5.68(b)
+    citations: {spirits: "27 CFR 5.66(b), 5.68(b)", wine: "27 CFR 4.35(a)(1), 4.35(b)(1)(i)", malt: "27 CFR 7.66(d), 7.68(b)"}
+    beverage_classes: [all]
+    severity: fail
+    description: >-
+      Imported products: "imported by" or a similar appropriate phrase. Domestic
+      spirits: a phrase such as "bottled by" or "distilled by" before the name.
+      Domestic wine: "bottled by" or "packed by". Domestic malt: the phrase is
+      optional. Missing is held for a person.
+    match:
+      strategy: name_address_phrase
+      field: name_address
+
+  - id: name_address_city_state
+    title: "Address Gives a City and State"
+    citation: 27 CFR 5.66(d)(1), 5.68(b)(2)
+    citations: {spirits: "27 CFR 5.66(d)(1), 5.68(b)(2)", wine: "27 CFR 4.35(c)", malt: "27 CFR 7.66(c), 7.68(b)(2)"}
+    beverage_classes: [all]
+    severity: fail
+    description: >-
+      The address gives the city and State (the 50 States, the District of
+      Columbia and Puerto Rico, per the definitions in 4.10, 5.1 and 7.1; the
+      postal abbreviation may be used). Held when no State is read.
+    match:
+      strategy: city_state
+      field: name_address
+
+  - id: name_matches_applicant
+    title: "Name Matches the Applicant"
+    citation: 27 CFR 5.66(g), 5.68(e)
+    citations: {spirits: "27 CFR 5.66(g), 5.68(e)", wine: "27 CFR 4.35(d)", malt: "27 CFR 7.66(h)"}
+    beverage_classes: [all]
+    severity: fail
+    description: >-
+      The name in the statement agrees with the applicant on the application.
+      A difference is held, never failed: a label may carry a trade name from
+      the permit, which the tool cannot see. Not checked without a filed
+      applicant name.
+    match:
+      strategy: applicant_match
+      field: name_address
+
+  - id: country_of_origin_stated
+    title: "Imported Product Names Its Country of Origin"
+    citation: 27 CFR 5.69; 19 CFR 134.11
+    citations: {spirits: "27 CFR 5.69; 19 CFR 134.11", wine: "27 CFR 4.35(e); 19 CFR 134.11", malt: "27 CFR 7.69; 19 CFR 134.11"}
+    beverage_classes: [all]
+    severity: fail
+    description: >-
+      An imported product is marked with the English name of its country of
+      origin. Held when the application says imported and no country is read,
+      or when it differs from the origin filed. Not applied to domestic
+      products, and not checked when the application does not say.
+    match:
+      strategy: country_of_origin
+      field: country_of_origin

@@ -1,0 +1,37 @@
+{
+  "brand_name": {
+    "verbatim": "YARROW SPINDLE SPIRITS",
+    "found": true,
+    "value": "YARROW SPINDLE SPIRITS"
+  },
+  "class_type": {
+    "verbatim": "Kentucky Straight Bourbon Whiskey",
+    "found": true,
+    "value": "Kentucky Straight Bourbon Whiskey"
+  },
+  "alcohol_content": {
+    "verbatim": "40% ALC/VOL 80 PROOF",
+    "found": true,
+    "value": "40% ALC/VOL 80 PROOF"
+  },
+  "net_contents": {
+    "verbatim": "375 mL",
+    "found": true,
+    "value": "375 mL"
+  },
+  "government_warning": {
+    "verbatim": "GOVERNMENT WARNING: (1) According to the Surgeon General, women should not drink alcoholic beverages during pregnancy because of the risk of birth defects. (2) Consumption of alcoholic beverages impairs your ability to drive a car or operate machinery, and may cause health problems.",
+    "found": true,
+    "value": "GOVERNMENT WARNING: (1) According to the Surgeon General, women should not drink alcoholic beverages during pregnancy because of the risk of birth defects. (2) Consumption of alcoholic beverages impairs your ability to drive a car or operate machinery, and may cause health problems."
+  },
+  "name_address": {
+    "verbatim": "Distilled and Bottled by Yarrow Spindle Spirits, Bardstown, KY",
+    "found": true,
+    "value": "Distilled and Bottled by Yarrow Spindle Spirits, Bardstown, KY"
+  },
+  "country_of_origin": {
+    "verbatim": null,
+    "found": false,
+    "value": null
+  }
+}

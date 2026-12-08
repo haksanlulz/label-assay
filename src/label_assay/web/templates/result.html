@@ -4,7 +4,7 @@
 <a class="back" href="{{ back_url }}">&larr; {{ back_label }}</a>
 {% if filename %}<p class="lead">{{ filename }}</p>{% endif %}
 {% if replay_source %}
-<p class="replay-note" role="note">Demo: the AI reader's transcription of this sample was replayed from {{ replay_source }}. The text scan, the bold measurement and the rules ran just now on the real image.{% if application %} Checked against the application as filed: brand &ldquo;{{ application.brand_name }}&rdquo;{% if application.fanciful_name %}, fanciful name &ldquo;{{ application.fanciful_name }}&rdquo;{% endif %}, class or type &ldquo;{{ application.class_type }}&rdquo;.{% endif %}</p>
+<p class="replay-note" role="note">Demo: the AI reader's transcription of this sample was replayed from {{ replay_source }}. The text scan, the bold measurement and the rules ran just now on the real image.{% if application %} Checked against the application as filed: brand &ldquo;{{ application.brand_name }}&rdquo;{% if application.fanciful_name %}, fanciful name &ldquo;{{ application.fanciful_name }}&rdquo;{% endif %}, class or type &ldquo;{{ application.class_type }}&rdquo;{% if application.source %}, {{ application.source }}{% endif %}{% if application.applicant_name %}, applicant &ldquo;{{ application.applicant_name }}&rdquo;{% endif %}{% if application.origin %}, origin &ldquo;{{ application.origin }}&rdquo;{% endif %}.{% endif %}</p>
 {% endif %}
 
 <div class="alert alert--{{ display_verdict.value }}">

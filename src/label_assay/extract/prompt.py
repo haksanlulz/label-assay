@@ -17,8 +17,22 @@ READER_PROMPT = (
     "the value. If a field is not visible, set found to false and verbatim to "
     "null. Do NOT guess and do NOT recite what such a label usually says. Report "
     "the government warning exactly as printed, including any deviation from the "
-    "standard wording or capitalization."
+    "standard wording or capitalization. For the name and address, quote the "
+    "whole statement with its leading words (such as \"Bottled by\" or "
+    "\"Imported by\"), the name and the city and State."
 )
+
+# What each field is, given to the model beside its slot. The first five were
+# understood from their names alone; the two added later are spelled out.
+FIELD_HINTS = {
+    "brand_name": "The brand name.",
+    "class_type": "The class and type designation, such as \"Kentucky Straight Bourbon Whisky\" or \"Red Table Wine\".",
+    "alcohol_content": "The whole alcohol content statement, including any proof.",
+    "net_contents": "The net contents statement, every unit printed.",
+    "government_warning": "The government health warning statement.",
+    "name_address": "The name and address statement of the bottler, producer or importer, with its leading phrase.",
+    "country_of_origin": "A country of origin statement, such as \"Product of France\". Null if none is printed.",
+}
 
 FIELD_SCHEMA = {
     "type": "object",
@@ -56,7 +70,8 @@ def extraction_schema(*, strict: bool = False) -> dict:
 
     return closed({
         "type": "object",
-        "properties": {name: closed(WARNING_SCHEMA if name == "government_warning" else FIELD_SCHEMA)
+        "properties": {name: closed({**(WARNING_SCHEMA if name == "government_warning" else FIELD_SCHEMA),
+                                     "description": FIELD_HINTS[name]})
                        for name in FIELDS},
         "required": list(FIELDS),
     })

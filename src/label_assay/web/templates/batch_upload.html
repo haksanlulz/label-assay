@@ -17,8 +17,10 @@ Results appear as they finish.</p>
   <label for="applications">Application data (CSV, optional)</label>
   <input type="file" id="applications" name="applications" accept=".csv,text/csv">
   <p class="hint">Columns: <code>filename</code>, <code>brand_name</code>, <code>class_type</code>,
-     and optionally <code>fanciful_name</code>; when a fanciful name is filed, the brand check
-     accepts either name. Without the CSV, the brand check is skipped; all other checks still run.</p>
+     and optionally <code>fanciful_name</code> (when filed, the brand check accepts either name),
+     <code>source</code> (<code>domestic</code> or <code>imported</code>), <code>applicant_name</code>
+     and <code>origin</code> (for the name, address and country of origin checks). Without the CSV,
+     the checks against the application are skipped; all other checks still run.</p>
   <p class="hint">Save the CSV as UTF-8, with one row per image. Image filenames must be unique;
      matching ignores folders and capitalization. Quote fields that contain commas.</p>
 

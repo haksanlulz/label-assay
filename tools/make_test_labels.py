@@ -79,7 +79,9 @@ class BeverageClass:
 
 _SPIRIT_NETS = ("750 mL", "1 L", "375 mL")
 _WINE_NETS = ("750 mL", "1 L", "375 mL")
-_MALT_NETS = ("355 mL", "473 mL")
+# 27 CFR 7.70: U.S. measure first, metric only in addition; one pint is
+# stated as "1 pint" (7.70(a)(2)).
+_MALT_NETS = ("12 FL OZ (355 mL)", "1 PINT (473 mL)")
 
 CLASSES: tuple[BeverageClass, ...] = (
     BeverageClass("bourbon", "spirits", "Kentucky Straight Bourbon Whiskey",
@@ -113,6 +115,21 @@ _FAMILY_SUFFIXES = {
     "spirits": ("Distillery", "Distilling Co.", "Spirits"),
     "wine": ("Winery", "Cellars", "Vineyards"),
     "malt": ("Brewing Co.", "Brewery", "Beer Co."),
+}
+
+# The name and address statement (27 CFR 4.35, 5.66, 7.66): a phrase, the
+# producer (here the brand, as small producers' labels usually read) and a
+# city and State. Drawn from its own generator, so adding it moved none of
+# the corpus's other draws.
+_PHRASES = {
+    "spirits": ("Distilled and Bottled by", "Bottled by"),
+    "wine": ("Produced and Bottled by", "Vinted and Bottled by", "Cellared and Bottled by"),
+    "malt": ("Brewed and Canned by", "Brewed and Bottled by"),
+}
+_PLACES = {
+    "spirits": ("Bardstown, KY", "Louisville, Kentucky", "Lynchburg, TN", "Austin, TX", "Portland, OR"),
+    "wine": ("Healdsburg, CA", "Napa, California", "Walla Walla, WA", "Dundee, Oregon", "Hammondsport, NY"),
+    "malt": ("Asheville, NC", "Portland, OR", "Denver, Colorado", "Grand Rapids, MI", "Burlington, VT"),
 }
 
 # --- palettes ---------------------------------------------------------------------------
@@ -247,6 +264,11 @@ class LabelSpec:
     defect: str
     expected_verdict: str
     notes: str
+    name_address: str = ""
+    country: str | None = None   # painted country-of-origin line, imports only
+    source: str = "domestic"     # filed on the application
+    applicant: str = ""          # filed on the application
+    origin: str = ""             # filed on the application
 
 
 def _reference_warning() -> str:
@@ -271,7 +293,11 @@ def _alcohol_text(rng: random.Random, family: str, abv: float, proof: float | No
             "Alc. {a}% by Vol. {p} Proof",
         ))
         return template.format(a=a, p=p)
-    template = rng.choice(("{a}% Alc./Vol.", "{a}% ALC/VOL", "Alc. {a}% by Vol."))
+    if family == "wine":
+        # 27 CFR 4.36(b): "alc" and "vol" are a wine's only short forms.
+        template = rng.choice(("Alc. {a}% by Vol.", "{a}% Alc. by Vol.", "Alcohol {a}% by Volume"))
+    else:
+        template = rng.choice(("{a}% Alc./Vol.", "{a}% ALC/VOL", "Alc. {a}% by Vol."))
     return template.format(a=a)
 
 
@@ -358,6 +384,7 @@ def build_corpus(seed: int, count: int) -> list[LabelSpec]:
             body_caps.add(idx)
 
     brand_mismatch_kind = 0  # alternate typo / different-name across the set
+    address_rng = random.Random(f"{seed}-name-address")
     specs: list[LabelSpec] = []
     for i in range(count):
         cls = classes[i]
@@ -506,9 +533,78 @@ def build_corpus(seed: int, count: int) -> list[LabelSpec]:
                 defect=defect,
                 expected_verdict=expected_verdict,
                 notes=notes,
+                name_address=(f"{address_rng.choice(_PHRASES[cls.family])} {brand}, "
+                              f"{address_rng.choice(_PLACES[cls.family])}"),
+                applicant=brand,
             )
         )
     return specs
+
+
+# --- demo set ----------------------------------------------------------------------------
+# A fixed set for the public demo: for each class a label that passes, one that
+# fails and one held for a person, on the per-class checks (27 CFR parts 4, 5
+# and 7) as well as the warning and the brand. Each is a corpus label with the
+# named change, so everything not named stays as the corpus drew it.
+
+_DEMO_PLAN: tuple[tuple[str, str, str, dict, str], ...] = (
+    # (base corpus label, defect, expected verdict, changes, note)
+    ("bourbon", "compliant", "pass", {}, "all checks pass"),
+    ("cabernet", "compliant", "pass", {},
+     "a grape variety in place of a class word (4.34(a)); all checks pass"),
+    ("ipa", "compliant", "pass", {}, "all checks pass"),
+    ("red-blend", "wine_imported", "pass",
+     {"class_type": "Red Wine", "source": "imported", "origin": "France", "country": "Product of France",
+      "name_address": "Imported by Larkspur Selections, New York, NY", "applicant": "Larkspur Selections"},
+     "imported, with \"imported by\" and the country of origin (4.35(b), 19 CFR 134.11)"),
+    ("vodka", "proof_mismatch", "fail", {"alcohol_text": "40% Alc./Vol. (84 Proof)"},
+     "84 proof printed against 40% (5.65, 5.1)"),
+    ("gin", "spirits_nonstandard_fill", "fail", {"net_contents": "800 mL"},
+     "800 mL is not a standard of fill for spirits (5.203(a))"),
+    ("tequila", "spirits_imported_no_country", "needs_review",
+     {"source": "imported", "origin": "Mexico", "name_address": "Imported by Agave Norte Imports, San Antonio, TX",
+      "applicant": "Agave Norte Imports"},
+     "imported, and no country of origin on the label (19 CFR 134.11)"),
+    ("red-blend", "table_wine_over_14", "fail", {"alcohol_text": "Alc. 14.5% by Vol."},
+     "\"Red Table Wine\" at 14.5% (4.21(a)(5), 4.36(c))"),
+    ("chardonnay", "wine_us_equivalent_wrong", "fail", {"net_contents": "750 mL (25.0 FL. OZ.)"},
+     "750 mL shown as 25.0 fl. oz.; the table gives 25.4 (4.37(b)(1))"),
+    ("cabernet", "wine_no_bottled_by", "needs_review", {"name_address": "Vinted by {brand}, Sonoma, California"},
+     "no \"bottled by\" or \"packed by\" (4.35(a)(1))"),
+    ("lager", "malt_net_form", "fail", {"net_contents": "22 FL OZ (650 mL)"},
+     "22 fl. oz. must read \"1 PINT 6 FL OZ\" (7.70(a)(3))"),
+    ("stout", "malt_imported_no_country", "needs_review",
+     {"source": "imported", "origin": "Ireland", "name_address": "Imported by Harbor Lane Imports, Boston, MA",
+      "applicant": "Harbor Lane Imports"},
+     "imported, and no country of origin on the label (19 CFR 134.11)"),
+    ("rye", "warning_title_case", "fail", {}, "warning heading not in capitals (16.22(a)(2))"),
+    ("rum", "brand_mismatch", "needs_review", {}, "filed brand is a one-letter variant"),
+)
+
+
+def build_demo(seed: int = DEFAULT_SEED, count: int = 100) -> list[LabelSpec]:
+    """The demo set: each plan row applied to the first corpus label of its
+    class that the corpus made compliant (or, for the corpus's own defects,
+    that carries that defect)."""
+    from dataclasses import replace
+
+    corpus = build_corpus(seed, count)
+    rng = random.Random(f"{seed}-demo")
+    used: set[str] = set()
+    out: list[LabelSpec] = []
+    for number, (class_key, defect, expected, changes, note) in enumerate(_DEMO_PLAN, start=1):
+        base = next(s for s in corpus if s.class_key == class_key and s.filename not in used
+                    and s.defect == "compliant")
+        used.add(base.filename)
+        fields = {k: (v.format(brand=base.brand) if isinstance(v, str) else v) for k, v in changes.items()}
+        if defect == "warning_title_case":
+            fields["warning_text"] = _reference_warning().replace("GOVERNMENT WARNING:", "Government Warning:", 1)
+        if defect == "brand_mismatch":
+            fields["filed_brand"] = _typo_brand(rng, base.brand)
+        out.append(replace(
+            base, filename=f"demo_{number:02d}.png", defect=defect, expected_verdict=expected,
+            notes=f"{fields.get('class_type', base.class_type)}; from {base.filename}; {note}", **fields))
+    return out
 
 
 # --- rendering --------------------------------------------------------------------------
@@ -649,12 +745,21 @@ def _paint_content(d: ImageDraw.ImageDraw, spec: LabelSpec, content_bottom: int)
         fitted = _fit_size(d, text, spec.text_font, weight, size, inner)
         d.text((cx, y), text, font=_font(spec.text_font, weight, fitted), fill=pal.ink, anchor="mm")
 
+    def origin_lines(first: float, step: float) -> None:
+        # The name and address statement, and an import's country line,
+        # under the rest of the content and above the warning block.
+        if spec.name_address:
+            center(spec.name_address, first * cb, small_size - 2)
+        if spec.country:
+            center(spec.country, (first + step) * cb, small_size - 2)
+
     if spec.layout == "classic":
         _paint_brand(d, spec, cx, 0.20 * cb, pal.ink, inner)
         _paint_ornament(d, spec, cx, 0.32 * cb)
         center(spec.class_type, 0.44 * cb, text_size)
         center(spec.alcohol_text, 0.60 * cb, small_size)
         center(spec.net_contents, 0.72 * cb, small_size)
+        origin_lines(0.83, 0.09)
 
     elif spec.layout == "rules":
         x = _MARGIN
@@ -668,6 +773,7 @@ def _paint_content(d: ImageDraw.ImageDraw, spec: LabelSpec, content_bottom: int)
         d.text((x, 0.64 * cb), spec.net_contents,
                font=_font(spec.text_font, "regular", small_size), fill=pal.ink, anchor="lm")
         d.line((x, 0.74 * cb, W - _MARGIN, 0.74 * cb), fill=pal.accent, width=1)
+        origin_lines(0.83, 0.09)
 
     elif spec.layout == "banner":
         band_h = int(0.24 * cb)
@@ -677,6 +783,7 @@ def _paint_content(d: ImageDraw.ImageDraw, spec: LabelSpec, content_bottom: int)
         _paint_ornament(d, spec, cx, 0.56 * cb)
         center(spec.alcohol_text, 0.66 * cb, small_size)
         center(spec.net_contents, 0.78 * cb, small_size)
+        origin_lines(0.87, 0.07)
 
     elif spec.layout == "framed":
         W_, H_ = spec.size
@@ -687,6 +794,7 @@ def _paint_content(d: ImageDraw.ImageDraw, spec: LabelSpec, content_bottom: int)
         center(spec.class_type, 0.48 * cb, text_size)
         center(spec.alcohol_text, 0.62 * cb, small_size)
         center(spec.net_contents, 0.74 * cb, small_size)
+        origin_lines(0.84, 0.08)
 
     else:  # pragma: no cover - build_corpus only emits the four layouts
         raise ValueError(f"unknown layout {spec.layout!r}")
@@ -704,11 +812,12 @@ def render(spec: LabelSpec, out_dir: Path) -> Path:
 
 # --- output -----------------------------------------------------------------------------
 
-def generate(out_dir: Path, seed: int = DEFAULT_SEED, count: int = DEFAULT_COUNT) -> list[LabelSpec]:
+def generate(out_dir: Path, seed: int = DEFAULT_SEED, count: int = DEFAULT_COUNT,
+             demo: bool = False) -> list[LabelSpec]:
     out_dir.mkdir(parents=True, exist_ok=True)
-    for stale in out_dir.glob("label_*.png"):
+    for stale in [*out_dir.glob("label_*.png"), *out_dir.glob("demo_*.png")]:
         stale.unlink()
-    specs = build_corpus(seed, count)
+    specs = build_demo(seed) if demo else build_corpus(seed, count)
     for spec in specs:
         render(spec, out_dir)
 
@@ -717,11 +826,13 @@ def generate(out_dir: Path, seed: int = DEFAULT_SEED, count: int = DEFAULT_COUNT
     # suite byte-compares generated CSVs against committed ones on fresh clones.
     with (out_dir / "applications.csv").open("w", newline="", encoding="utf-8") as fh:
         writer = csv.DictWriter(
-            fh, fieldnames=["filename", "brand_name", "class_type"], lineterminator="\n"
+            fh, fieldnames=["filename", "brand_name", "class_type", "source", "applicant_name", "origin"],
+            lineterminator="\n",
         )
         writer.writeheader()
         writer.writerows(
-            {"filename": s.filename, "brand_name": s.filed_brand, "class_type": s.class_type}
+            {"filename": s.filename, "brand_name": s.filed_brand, "class_type": s.class_type,
+             "source": s.source, "applicant_name": s.applicant, "origin": s.origin}
             for s in specs
         )
 
@@ -749,9 +860,10 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
     parser.add_argument("--count", type=int, default=DEFAULT_COUNT)
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    parser.add_argument("--demo", action="store_true", help="write the fixed demo set instead of a corpus")
     args = parser.parse_args()
 
-    specs = generate(args.out, seed=args.seed, count=args.count)
+    specs = generate(args.out, seed=args.seed, count=args.count, demo=args.demo)
     by_defect: dict[str, int] = {}
     for s in specs:
         by_defect[s.defect] = by_defect.get(s.defect, 0) + 1

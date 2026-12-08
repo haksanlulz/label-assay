@@ -202,10 +202,20 @@ def pairing_key(filename: str) -> str:
     return PurePosixPath(filename.replace("\\", "/")).name.casefold()
 
 
+def _source_cell(value: str | None, line: int) -> str:
+    text = (value or "").strip().lower()
+    if text not in ("", "domestic", "imported"):
+        raise ApplicationCSVError(
+            f"CSV line {line}: source must be 'domestic', 'imported' or empty, not '{value.strip()}'."
+        )
+    return text
+
+
 def parse_application_csv(data: bytes) -> dict[str, Application]:
     """Map pairing_key(filename) -> the application filed for it.
 
-    Expected columns: filename, brand_name, class_type (fanciful_name optional).
+    Expected columns: filename, brand_name, class_type. Optional: fanciful_name,
+    source (domestic or imported), applicant_name, origin.
     Headers are matched case-insensitively. A CSV whose headers carry no
     filename column raises — accepting it would silently ignore the whole file
     and abstain on every brand comparison with no hint why. A row without a
@@ -276,6 +286,9 @@ def parse_application_csv(data: bytes) -> dict[str, Application]:
                 # Optional column: an absent header and an empty cell both mean
                 # no fanciful name was filed.
                 fanciful_name=(row.get("fanciful_name") or "").strip(),
+                applicant_name=(row.get("applicant_name") or "").strip(),
+                origin=(row.get("origin") or "").strip(),
+                source=_source_cell(row.get("source"), reader.line_num),
             )
     except csv.Error as exc:
         raise ApplicationCSVError(_NOT_A_CSV) from exc

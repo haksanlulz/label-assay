@@ -1,27 +1,37 @@
 {
   "brand_name": {
-    "verbatim": "Marrow Gate Spirits",
+    "verbatim": "MISTRAL ANVIL WINERY",
     "found": true,
-    "value": "Marrow Gate Spirits"
+    "value": "MISTRAL ANVIL WINERY"
   },
   "class_type": {
-    "verbatim": "Straight Rye Whiskey",
+    "verbatim": "Cabernet Sauvignon",
     "found": true,
-    "value": "Straight Rye Whiskey"
+    "value": "Cabernet Sauvignon"
   },
   "alcohol_content": {
-    "verbatim": "40% Alc./Vol. (80 Proof)",
+    "verbatim": "Alcohol 13.5% by Volume",
     "found": true,
-    "value": "40% Alc./Vol. (80 Proof)"
+    "value": "Alcohol 13.5% by Volume"
   },
   "net_contents": {
-    "verbatim": "750 mL",
+    "verbatim": "375 mL",
     "found": true,
-    "value": "750 mL"
+    "value": "375 mL"
   },
   "government_warning": {
     "verbatim": "GOVERNMENT WARNING: (1) According to the Surgeon General, women should not drink alcoholic beverages during pregnancy because of the risk of birth defects. (2) Consumption of alcoholic beverages impairs your ability to drive a car or operate machinery, and may cause health problems.",
     "found": true,
     "value": "GOVERNMENT WARNING: (1) According to the Surgeon General, women should not drink alcoholic beverages during pregnancy because of the risk of birth defects. (2) Consumption of alcoholic beverages impairs your ability to drive a car or operate machinery, and may cause health problems."
+  },
+  "name_address": {
+    "verbatim": "Cellared and Bottled by Mistral Anvil Winery, Healdsburg, CA",
+    "found": true,
+    "value": "Cellared and Bottled by Mistral Anvil Winery, Healdsburg, CA"
+  },
+  "country_of_origin": {
+    "verbatim": null,
+    "found": false,
+    "value": null
   }
 }

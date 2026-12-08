@@ -1,27 +1,37 @@
 {
   "brand_name": {
-    "verbatim": "Larkspur & Sable Brewing Co.",
+    "verbatim": "BRIAR COMPASS SPIRITS",
     "found": true,
-    "value": "Larkspur & Sable Brewing Co."
+    "value": "BRIAR COMPASS SPIRITS"
   },
   "class_type": {
-    "verbatim": "Lager Beer",
+    "verbatim": "Tequila",
     "found": true,
-    "value": "Lager Beer"
+    "value": "Tequila"
   },
   "alcohol_content": {
-    "verbatim": "Alc. 5.2% by Vol.",
+    "verbatim": "44% ALC/VOL 88 PROOF",
     "found": true,
-    "value": "Alc. 5.2% by Vol."
+    "value": "44% ALC/VOL 88 PROOF"
   },
   "net_contents": {
-    "verbatim": "473 mL",
+    "verbatim": "375 mL",
     "found": true,
-    "value": "473 mL"
+    "value": "375 mL"
   },
   "government_warning": {
     "verbatim": "GOVERNMENT WARNING: (1) According to the Surgeon General, women should not drink alcoholic beverages during pregnancy because of the risk of birth defects. (2) Consumption of alcoholic beverages impairs your ability to drive a car or operate machinery, and may cause health problems.",
     "found": true,
     "value": "GOVERNMENT WARNING: (1) According to the Surgeon General, women should not drink alcoholic beverages during pregnancy because of the risk of birth defects. (2) Consumption of alcoholic beverages impairs your ability to drive a car or operate machinery, and may cause health problems."
+  },
+  "name_address": {
+    "verbatim": "Imported by Agave Norte Imports, San Antonio, TX",
+    "found": true,
+    "value": "Imported by Agave Norte Imports, San Antonio, TX"
+  },
+  "country_of_origin": {
+    "verbatim": null,
+    "found": false,
+    "value": null
   }
 }

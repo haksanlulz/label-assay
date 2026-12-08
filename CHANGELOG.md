@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased, wine and malt rules, more fields
+
+- Rules for wine (27 CFR part 4) and malt beverages (part 7) beside the spirits rules, and per-class citations on every rule. The rulebook goes from 4 rules to 21; the table in the README lists each with its citations.
+- New checks: alcohol content stated and in an allowed form, the wine range and table-wine limits, malt tenths and the low/reduced-alcohol term, class and type against the application, net contents stated, standard of fill, units, the malt pint/quart/gallon form and the wine U.S. equivalent, the name-and-address statement, its phrase, its city and State, the applicant's name, and an imported product's country of origin.
+- Sources: eCFR for 27 CFR parts 4, 5, 7 and 16 and 19 CFR 134.11; NIST Handbook 44 (2026), Appendix C, pages C-6 and C-15 for pints, quarts and gallons; USPS Publication 28 for State codes.
+- The reader now returns the name-and-address statement and the country of origin. Old recordings without them still load.
+- Optional application fields `source`, `applicant_name` and `origin`, on the single-label form and as batch CSV columns.
+- A rule that does not apply to a label produces no finding, so it no longer counts as "could not be evaluated".
+- The bold check no longer fails a heading measured on a line the upright OCR pass read upside down. When the warning only reads after a rotation retry, a not-bold measurement goes to review.
+- `tools/make_test_labels.py --demo` builds a 14-label demo set: at least one pass, one fail and one review for each class, among them a title-case warning heading and a one-letter brand variant. `demo/replay/` is rebuilt from it, with ground-truth transcriptions.
+- The offline evaluation gate can expect a rule to give no finding (`absent`).
+
 ## Unreleased, second reader
 
 - `READER=openai` reads labels with an OpenAI model (`OPENAI_MODEL`, default `gpt-6.2-sol`; `OPENAI_EFFORT`) through the Responses API with a strict JSON schema. `READER=haiku`, the default, is unchanged. Both readers share one prompt and one schema (`extract/prompt.py`).

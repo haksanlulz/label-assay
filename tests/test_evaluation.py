@@ -14,10 +14,12 @@ def test_committed_expectations_cover_every_rule_and_preserve_abstentions():
     result = evaluate(load_manifest(MANIFEST))
     assert result["passed"], result["errors"]
     assert result["cases"] == 14
-    assert result["decisions"] == 56
+    assert result["decisions"] == 194
     assert result["actual_counts"]["not_evaluable"] >= 14
     assert result["actual_counts"]["needs_review"] > 0
-    assert len(result["confusion_by_rule"]) == 4
+    assert len(result["confusion_by_rule"]) == 15  # every rule that runs on spirits
+    # Rules that do not apply are declared absent and counted, not dropped.
+    assert result["absent_by_rule"]["country_of_origin_stated"] == 14
 
 
 @pytest.mark.parametrize("mutation", ["wrong", "missing", "extra", "duplicate", "version",

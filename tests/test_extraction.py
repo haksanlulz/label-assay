@@ -158,8 +158,10 @@ def test_only_the_warning_is_told_not_to_repeat_its_quote() -> None:
 
     fields =haiku._TOOL["input_schema"]["properties"]
     assert "Always null" in fields["government_warning"]["properties"]["value"]["description"]
-    for name in ("brand_name", "class_type", "alcohol_content", "net_contents"):
-        assert fields[name] is prompt.FIELD_SCHEMA
+    for name in ("brand_name", "class_type", "alcohol_content", "net_contents", "name_address",
+                 "country_of_origin"):
+        assert fields[name]["properties"] == prompt.FIELD_SCHEMA["properties"]
+        assert fields[name]["description"] == prompt.FIELD_HINTS[name]
     # The shared schema is not mutated, and the warning still requires all three parts.
     assert "Always null" not in prompt.FIELD_SCHEMA["properties"]["value"]["description"]
     assert fields["government_warning"]["required"] == ["verbatim", "found", "value"]

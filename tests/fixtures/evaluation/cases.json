@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "rulebook_version": "d0550ba69224",
+  "rulebook_version": "fd9e450dff16",
   "scope": "Synthetic text and supplied OCR evidence; no vision accuracy or boldness measurement.",
   "cases": [
     {
@@ -16,7 +16,18 @@
         "health_warning_verbatim": "pass",
         "health_warning_bold": "not_evaluable",
         "brand_name_matches_application": "pass",
-        "alcohol_content_internally_consistent": "pass"
+        "alcohol_content_internally_consistent": "pass",
+        "alcohol_content_stated": "pass",
+        "alcohol_statement_form": "pass",
+        "class_type_matches_application": "pass",
+        "net_contents_stated": "pass",
+        "standard_of_fill": "pass",
+        "net_contents_units": "pass",
+        "name_address_stated": "pass",
+        "name_address_phrase": "pass",
+        "name_address_city_state": "pass",
+        "name_matches_applicant": "pass",
+        "country_of_origin_stated": "absent"
       },
       "verdict": "pass",
       "expected_evidence": {
@@ -43,7 +54,18 @@
         "health_warning_verbatim": "pass",
         "health_warning_bold": "not_evaluable",
         "brand_name_matches_application": "fail",
-        "alcohol_content_internally_consistent": "pass"
+        "alcohol_content_internally_consistent": "pass",
+        "alcohol_content_stated": "pass",
+        "alcohol_statement_form": "pass",
+        "class_type_matches_application": "pass",
+        "net_contents_stated": "pass",
+        "standard_of_fill": "pass",
+        "net_contents_units": "pass",
+        "name_address_stated": "pass",
+        "name_address_phrase": "pass",
+        "name_address_city_state": "pass",
+        "name_matches_applicant": "pass",
+        "country_of_origin_stated": "absent"
       },
       "verdict": "fail",
       "expected_evidence": {
@@ -66,7 +88,18 @@
         "health_warning_verbatim": "pass",
         "health_warning_bold": "not_evaluable",
         "brand_name_matches_application": "needs_review",
-        "alcohol_content_internally_consistent": "pass"
+        "alcohol_content_internally_consistent": "pass",
+        "alcohol_content_stated": "pass",
+        "alcohol_statement_form": "pass",
+        "class_type_matches_application": "pass",
+        "net_contents_stated": "pass",
+        "standard_of_fill": "pass",
+        "net_contents_units": "pass",
+        "name_address_stated": "pass",
+        "name_address_phrase": "pass",
+        "name_address_city_state": "pass",
+        "name_matches_applicant": "pass",
+        "country_of_origin_stated": "absent"
       },
       "verdict": "needs_review",
       "expected_evidence": {
@@ -89,7 +122,18 @@
         "health_warning_verbatim": "pass",
         "health_warning_bold": "not_evaluable",
         "brand_name_matches_application": "not_evaluable",
-        "alcohol_content_internally_consistent": "pass"
+        "alcohol_content_internally_consistent": "pass",
+        "alcohol_content_stated": "pass",
+        "alcohol_statement_form": "pass",
+        "class_type_matches_application": "pass",
+        "net_contents_stated": "pass",
+        "standard_of_fill": "pass",
+        "net_contents_units": "pass",
+        "name_address_stated": "pass",
+        "name_address_phrase": "pass",
+        "name_address_city_state": "pass",
+        "name_matches_applicant": "pass",
+        "country_of_origin_stated": "absent"
       },
       "verdict": "pass",
       "expected_evidence": {
@@ -112,7 +156,18 @@
         "health_warning_verbatim": "pass",
         "health_warning_bold": "not_evaluable",
         "brand_name_matches_application": "pass",
-        "alcohol_content_internally_consistent": "fail"
+        "alcohol_content_internally_consistent": "fail",
+        "alcohol_content_stated": "pass",
+        "alcohol_statement_form": "pass",
+        "class_type_matches_application": "pass",
+        "net_contents_stated": "pass",
+        "standard_of_fill": "pass",
+        "net_contents_units": "pass",
+        "name_address_stated": "pass",
+        "name_address_phrase": "pass",
+        "name_address_city_state": "pass",
+        "name_matches_applicant": "pass",
+        "country_of_origin_stated": "absent"
       },
       "verdict": "fail",
       "expected_evidence": {
@@ -135,12 +190,23 @@
         "health_warning_verbatim": "pass",
         "health_warning_bold": "not_evaluable",
         "brand_name_matches_application": "pass",
-        "alcohol_content_internally_consistent": "needs_review"
+        "alcohol_content_internally_consistent": "absent",
+        "alcohol_content_stated": "needs_review",
+        "alcohol_statement_form": "absent",
+        "class_type_matches_application": "pass",
+        "net_contents_stated": "pass",
+        "standard_of_fill": "pass",
+        "net_contents_units": "pass",
+        "name_address_stated": "pass",
+        "name_address_phrase": "pass",
+        "name_address_city_state": "pass",
+        "name_matches_applicant": "pass",
+        "country_of_origin_stated": "absent"
       },
       "verdict": "needs_review",
       "expected_evidence": {
-        "alcohol_content_internally_consistent": {
-          "detail": "Could not read the alcohol content to check it.",
+        "alcohol_content_stated": {
+          "detail": "No alcohol content statement was read; check the label.",
           "diff": []
         }
       }
@@ -158,7 +224,18 @@
         "health_warning_verbatim": "fail",
         "health_warning_bold": "not_evaluable",
         "brand_name_matches_application": "pass",
-        "alcohol_content_internally_consistent": "pass"
+        "alcohol_content_internally_consistent": "pass",
+        "alcohol_content_stated": "pass",
+        "alcohol_statement_form": "pass",
+        "class_type_matches_application": "pass",
+        "net_contents_stated": "pass",
+        "standard_of_fill": "pass",
+        "net_contents_units": "pass",
+        "name_address_stated": "pass",
+        "name_address_phrase": "pass",
+        "name_address_city_state": "pass",
+        "name_matches_applicant": "pass",
+        "country_of_origin_stated": "absent"
       },
       "verdict": "fail",
       "expected_evidence": {
@@ -187,7 +264,18 @@
         "health_warning_verbatim": "fail",
         "health_warning_bold": "not_evaluable",
         "brand_name_matches_application": "pass",
-        "alcohol_content_internally_consistent": "pass"
+        "alcohol_content_internally_consistent": "pass",
+        "alcohol_content_stated": "pass",
+        "alcohol_statement_form": "pass",
+        "class_type_matches_application": "pass",
+        "net_contents_stated": "pass",
+        "standard_of_fill": "pass",
+        "net_contents_units": "pass",
+        "name_address_stated": "pass",
+        "name_address_phrase": "pass",
+        "name_address_city_state": "pass",
+        "name_matches_applicant": "pass",
+        "country_of_origin_stated": "absent"
       },
       "verdict": "fail",
       "expected_evidence": {
@@ -216,7 +304,18 @@
         "health_warning_verbatim": "needs_review",
         "health_warning_bold": "not_evaluable",
         "brand_name_matches_application": "pass",
-        "alcohol_content_internally_consistent": "pass"
+        "alcohol_content_internally_consistent": "pass",
+        "alcohol_content_stated": "pass",
+        "alcohol_statement_form": "pass",
+        "class_type_matches_application": "pass",
+        "net_contents_stated": "pass",
+        "standard_of_fill": "pass",
+        "net_contents_units": "pass",
+        "name_address_stated": "pass",
+        "name_address_phrase": "pass",
+        "name_address_city_state": "pass",
+        "name_matches_applicant": "pass",
+        "country_of_origin_stated": "absent"
       },
       "verdict": "needs_review",
       "expected_evidence": {
@@ -239,7 +338,18 @@
         "health_warning_verbatim": "pass",
         "health_warning_bold": "not_evaluable",
         "brand_name_matches_application": "pass",
-        "alcohol_content_internally_consistent": "pass"
+        "alcohol_content_internally_consistent": "pass",
+        "alcohol_content_stated": "pass",
+        "alcohol_statement_form": "pass",
+        "class_type_matches_application": "pass",
+        "net_contents_stated": "pass",
+        "standard_of_fill": "pass",
+        "net_contents_units": "pass",
+        "name_address_stated": "pass",
+        "name_address_phrase": "pass",
+        "name_address_city_state": "pass",
+        "name_matches_applicant": "pass",
+        "country_of_origin_stated": "absent"
       },
       "verdict": "pass",
       "expected_evidence": {
@@ -262,7 +372,18 @@
         "health_warning_verbatim": "needs_review",
         "health_warning_bold": "not_evaluable",
         "brand_name_matches_application": "pass",
-        "alcohol_content_internally_consistent": "pass"
+        "alcohol_content_internally_consistent": "pass",
+        "alcohol_content_stated": "pass",
+        "alcohol_statement_form": "pass",
+        "class_type_matches_application": "pass",
+        "net_contents_stated": "pass",
+        "standard_of_fill": "pass",
+        "net_contents_units": "pass",
+        "name_address_stated": "pass",
+        "name_address_phrase": "pass",
+        "name_address_city_state": "pass",
+        "name_matches_applicant": "pass",
+        "country_of_origin_stated": "absent"
       },
       "verdict": "needs_review",
       "expected_evidence": {
@@ -285,7 +406,18 @@
         "health_warning_verbatim": "needs_review",
         "health_warning_bold": "not_evaluable",
         "brand_name_matches_application": "pass",
-        "alcohol_content_internally_consistent": "pass"
+        "alcohol_content_internally_consistent": "pass",
+        "alcohol_content_stated": "pass",
+        "alcohol_statement_form": "pass",
+        "class_type_matches_application": "pass",
+        "net_contents_stated": "pass",
+        "standard_of_fill": "pass",
+        "net_contents_units": "pass",
+        "name_address_stated": "pass",
+        "name_address_phrase": "pass",
+        "name_address_city_state": "pass",
+        "name_matches_applicant": "pass",
+        "country_of_origin_stated": "absent"
       },
       "verdict": "needs_review",
       "expected_evidence": {
@@ -308,7 +440,18 @@
         "health_warning_verbatim": "pass",
         "health_warning_bold": "not_evaluable",
         "brand_name_matches_application": "pass",
-        "alcohol_content_internally_consistent": "needs_review"
+        "alcohol_content_internally_consistent": "needs_review",
+        "alcohol_content_stated": "needs_review",
+        "alcohol_statement_form": "needs_review",
+        "class_type_matches_application": "pass",
+        "net_contents_stated": "pass",
+        "standard_of_fill": "pass",
+        "net_contents_units": "pass",
+        "name_address_stated": "pass",
+        "name_address_phrase": "pass",
+        "name_address_city_state": "pass",
+        "name_matches_applicant": "pass",
+        "country_of_origin_stated": "absent"
       },
       "verdict": "needs_review",
       "expected_evidence": {
@@ -331,7 +474,18 @@
         "health_warning_verbatim": "pass",
         "health_warning_bold": "not_evaluable",
         "brand_name_matches_application": "needs_review",
-        "alcohol_content_internally_consistent": "pass"
+        "alcohol_content_internally_consistent": "pass",
+        "alcohol_content_stated": "pass",
+        "alcohol_statement_form": "pass",
+        "class_type_matches_application": "pass",
+        "net_contents_stated": "pass",
+        "standard_of_fill": "pass",
+        "net_contents_units": "pass",
+        "name_address_stated": "pass",
+        "name_address_phrase": "pass",
+        "name_address_city_state": "pass",
+        "name_matches_applicant": "pass",
+        "country_of_origin_stated": "absent"
       },
       "verdict": "needs_review",
       "expected_evidence": {

@@ -1,8 +1,8 @@
 {
   "brand_name": {
-    "verbatim": "Windrow Atlas Vineyards",
+    "verbatim": "MISTRAL ANVIL WINERY",
     "found": true,
-    "value": "Windrow Atlas Vineyards"
+    "value": "MISTRAL ANVIL WINERY"
   },
   "class_type": {
     "verbatim": "Red Table Wine",
@@ -10,9 +10,9 @@
     "value": "Red Table Wine"
   },
   "alcohol_content": {
-    "verbatim": "Alc. 12.5% by Vol.",
+    "verbatim": "Alc. 14.5% by Vol.",
     "found": true,
-    "value": "Alc. 12.5% by Vol."
+    "value": "Alc. 14.5% by Vol."
   },
   "net_contents": {
     "verbatim": "1 L",
@@ -23,5 +23,15 @@
     "verbatim": "GOVERNMENT WARNING: (1) According to the Surgeon General, women should not drink alcoholic beverages during pregnancy because of the risk of birth defects. (2) Consumption of alcoholic beverages impairs your ability to drive a car or operate machinery, and may cause health problems.",
     "found": true,
     "value": "GOVERNMENT WARNING: (1) According to the Surgeon General, women should not drink alcoholic beverages during pregnancy because of the risk of birth defects. (2) Consumption of alcoholic beverages impairs your ability to drive a car or operate machinery, and may cause health problems."
+  },
+  "name_address": {
+    "verbatim": "Cellared and Bottled by Mistral Anvil Winery, Dundee, Oregon",
+    "found": true,
+    "value": "Cellared and Bottled by Mistral Anvil Winery, Dundee, Oregon"
+  },
+  "country_of_origin": {
+    "verbatim": null,
+    "found": false,
+    "value": null
   }
 }

@@ -1,27 +1,37 @@
 {
   "brand_name": {
-    "verbatim": "MISTRAL ANVIL SPIRITS",
+    "verbatim": "ZEPHYR CASK VINEYARDS",
     "found": true,
-    "value": "MISTRAL ANVIL SPIRITS"
+    "value": "ZEPHYR CASK VINEYARDS"
   },
   "class_type": {
-    "verbatim": "Vodka",
+    "verbatim": "Cabernet Sauvignon",
     "found": true,
-    "value": "Vodka"
+    "value": "Cabernet Sauvignon"
   },
   "alcohol_content": {
-    "verbatim": "40% ALC/VOL 80 PROOF",
+    "verbatim": "13.5% Alc. by Vol.",
     "found": true,
-    "value": "40% ALC/VOL 80 PROOF"
+    "value": "13.5% Alc. by Vol."
   },
   "net_contents": {
-    "verbatim": "1 L",
+    "verbatim": "750 mL",
     "found": true,
-    "value": "1 L"
+    "value": "750 mL"
   },
   "government_warning": {
     "verbatim": "GOVERNMENT WARNING: (1) According to the Surgeon General, women should not drink alcoholic beverages during pregnancy because of the risk of birth defects. (2) Consumption of alcoholic beverages impairs your ability to drive a car or operate machinery, and may cause health problems.",
     "found": true,
     "value": "GOVERNMENT WARNING: (1) According to the Surgeon General, women should not drink alcoholic beverages during pregnancy because of the risk of birth defects. (2) Consumption of alcoholic beverages impairs your ability to drive a car or operate machinery, and may cause health problems."
+  },
+  "name_address": {
+    "verbatim": "Vinted by Zephyr Cask Vineyards, Sonoma, California",
+    "found": true,
+    "value": "Vinted by Zephyr Cask Vineyards, Sonoma, California"
+  },
+  "country_of_origin": {
+    "verbatim": null,
+    "found": false,
+    "value": null
   }
 }

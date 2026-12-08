@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import enum
 
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 
 
 class Verdict(enum.StrEnum):
@@ -68,3 +68,17 @@ class Application(BaseModel):
     # empty when none was filed. Labels often display it more prominently than
     # the brand, so the brand check accepts either filed name.
     fanciful_name: str = ""
+    # Optional, for the name-and-address and country-of-origin checks. Empty
+    # means "not filed here", and those checks then report "not checked"
+    # rather than guess. ``source`` is "domestic" or "imported".
+    source: str = ""
+    applicant_name: str = ""
+    origin: str = ""
+
+    @field_validator("source", mode="before")
+    @classmethod
+    def _source_word(cls, value: object) -> str:
+        text = str(value or "").strip().lower()
+        if text not in ("", "domestic", "imported"):
+            raise ValueError("source must be 'domestic', 'imported' or empty")
+        return text

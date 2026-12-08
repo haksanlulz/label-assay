@@ -32,6 +32,7 @@ def _compliant_extraction() -> Extraction:
         alcohol_content=_f("45% Alc./Vol. (90 Proof)"),
         net_contents=_f("750 mL"),
         government_warning=_f(fixture_corpus.mandated_warning()),
+        name_address=_f("Bottled by Harrow Ridge Spirits Co., Bardstown, KY"),
     )
 
 
@@ -189,6 +190,7 @@ def _ocr_of_everything_but_brand() -> list[OcrLine]:
         OcrLine("45% Alc./Vol. (90 Proof)", 0.95),
         OcrLine("750 mL", 0.95),
         OcrLine(fixture_corpus.mandated_warning(), 0.95),
+        OcrLine("Bottled by Harrow Ridge Spirits Co., Bardstown, KY", 0.95),
     ]
 
 
@@ -469,6 +471,10 @@ def test_conflicting_alcohol_values_are_named_not_called_unreadable() -> None:
     assert "more than one proof (80 proof and 100 proof)" in finding.detail
     assert "Could not read" not in finding.detail
     absent = _compliant_extraction().model_copy(update={"alcohol_content": _f("750 mL")})
-    finding = next(f for f in verify(absent, _application(), load_rulebook()).findings
-                   if f.rule_id == "alcohol_content_internally_consistent")
-    assert finding.detail == "Could not read the alcohol content to check it."
+    # Nothing stated: the proof check does not run, and the alcohol-stated
+    # check is the one that holds a spirits label for it.
+    assert not [f for f in verify(absent, _application(), load_rulebook()).findings
+                if f.rule_id == "alcohol_content_internally_consistent"]
+    stated = next(f for f in verify(absent, _application(), load_rulebook()).findings
+                  if f.rule_id == "alcohol_content_stated")
+    assert stated.verdict == Verdict.NEEDS_REVIEW

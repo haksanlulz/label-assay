@@ -1,6 +1,6 @@
 # LabelAssay
 
-Checks alcohol beverage labels against TTB labeling requirements (27 CFR parts 5 and 16; the wine and malt equivalents in parts 4 and 7 are a documented gap). Upload a label image and the details filed on the application; get **compliant / needs review / needs correction**, with the specific rule and CFR citation behind each finding.
+Checks alcohol beverage labels against TTB labeling requirements: 27 CFR part 5 (distilled spirits), part 4 (wine), part 7 (malt beverages) and part 16 (the health warning). Upload a label image and the details filed on the application; get **compliant / needs review / needs correction**, with the specific rule and CFR citation behind each finding.
 
 **Live:** https://haksanlulz-label-assay.hf.space
 
@@ -21,18 +21,39 @@ An independent OCR pass reads the same image. Where the two readings disagree, t
 
 ## What It Checks
 
-| Check | Citation |
-|---|---|
-| Health warning statement, verbatim | 27 CFR 16.21 |
-| Warning heading in bold, remainder not | 27 CFR 16.22(a)(2) |
-| Brand name matches the application | 27 CFR 5.64 |
-| Alcohol content internally consistent (proof = 2 × ABV) | 27 CFR 5.65, 5.1 |
+Each rule cites the section for the label's class. The class comes from the class/type read on the label, or filed on the application, checked against the spirits, wine and malt class names and the grape varieties approved in 27 CFR 4.91; anything unrecognized is treated as distilled spirits.
+
+| Check | Spirits | Wine | Malt |
+|---|---|---|---|
+| Health warning statement, verbatim | 16.21 | 16.21 | 16.21 |
+| Warning heading in bold, remainder not | 16.22(a)(2) | 16.22(a)(2) | 16.22(a)(2) |
+| Brand name matches the application | 5.64(a) | 4.33(a) | 7.64(a) |
+| Alcohol content internally consistent (proof = 2 × ABV) | 5.65(b)(1)(i), 5.1 | — | — |
+| Alcohol content stated | 5.65(a) | 4.36(a) | 7.65(a) |
+| Alcohol statement in an allowed form | 5.65(b)(2)-(3) | 4.36(b) | 7.65(b)(3)-(4) |
+| Wine alcohol range within its limit | — | 4.36(b)(2) | — |
+| Table or light wine within 14% | — | 4.21(a)(5), 4.21(e)(6), 4.36(c) | — |
+| Malt alcohol to the nearest tenth | — | — | 7.65(b)(2) |
+| "Low alcohol" / "reduced alcohol" under 2.5% | — | — | 7.65(d) |
+| Class and type matches the application | 5.63(a)(2) | 4.32(a)(2), 4.34(a) | 7.63(a)(2) |
+| Net contents stated | 5.63(b)(2), 5.70(a) | 4.32(b)(2), 4.37(a) | 7.63(a)(5), 7.70(a) |
+| Size is an authorized standard of fill | 5.203(a) | 4.72, 4.70(b) | — |
+| Net contents in the required units | 5.70(a) | 4.37(a) | 7.70(a), (c) |
+| Malt net contents in the prescribed form (pints, quarts, gallons) | — | — | 7.70(a)-(b) |
+| Wine U.S. equivalent matches the table | — | 4.37(b)(1) | — |
+| Name and address stated | 5.63(b)(1) | 4.32(b)(1) | 7.63(a)(4) |
+| Name and address carries the required phrase | 5.66(b), 5.68(b) | 4.35(a)(1), 4.35(b)(1)(i) | 7.66(d), 7.68(b) |
+| Address gives a city and State | 5.66(d)(1), 5.68(b)(2) | 4.35(c) | 7.66(c), 7.68(b)(2) |
+| Name matches the applicant | 5.66(g), 5.68(e) | 4.35(d) | 7.66(h) |
+| Imported product names its country of origin | 5.69; 19 CFR 134.11 | 4.35(e); 19 CFR 134.11 | 7.69; 19 CFR 134.11 |
+
+All citations are 27 CFR unless marked. Values come from eCFR (and 19 CFR 134.11 for country of origin). The pint, quart and gallon conversions in the malt form check come from NIST Handbook 44 (2026), Appendix C, pages C-6 and C-15. The State list is the 50 States, the District of Columbia and Puerto Rico ("State" in 27 CFR 4.10, 5.1 and 7.1), with the USPS Publication 28 two-letter codes. A rule that does not apply to a label (a range rule with no range printed, a country rule on a domestic product) produces no finding.
 
 The alcohol check requests review when the extracted field contains conflicting readable ABV or proof values, an unreadable explicit alcohol-unit or proof claim, or a proof outside 0–200. Equivalent repeated values remain checkable, and `100% DE AGAVE` is not treated as ABV. These bounded patterns cover the supplied alcohol field; they are not an exhaustive OCR grammar and cannot establish that the readers included every statement printed elsewhere on the artwork.
 
 An application may also file an optional fanciful name alongside the brand name (both are fields on the COLA form). If the reader finds only the fanciful name, the brand check asks a person to confirm the required brand rather than treating the fanciful name as its substitute. Enter it in the optional single-label field or the batch CSV's `fanciful_name` column. [TTB's brand-name guidance](https://www.ttb.gov/regulated-commodities/beverage-alcohol/distilled-spirits/ds-labeling-home/ds-brand-name) describes the distinct requirements for distilled spirits.
 
-Two further fields are read but not checked. Net contents is extracted and available at the extractor port, but no verification rule shipped for it (a standards-of-fill check needs the authorized-container data in 27 CFR part 5 subpart E). Class/type selects which rules apply to a label but is never compared against the application. The result page echoes what was read from the label, and notes that fields outside the checks above are shown for reference only. Bottler name and address, and country of origin, are neither read nor checked.
+Three application fields are optional: `source` (`domestic` or `imported`), `applicant_name` and `origin`. They are on the single-label form and are optional columns in the batch CSV. Without `applicant_name` the applicant check is reported as not checked; without `source` the country-of-origin check is. A label may carry a trade name from its permit, which this tool cannot see, so a name that differs from the applicant goes to review, not to a fail.
 
 Every finding carries its citation. Verdicts are **advisory**; a compliance specialist makes the decision.
 

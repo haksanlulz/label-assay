@@ -77,6 +77,8 @@ def perfect_extraction(spec) -> Extraction:
         alcohol_content=f(spec.alcohol_text),
         net_contents=f(spec.net_contents),
         government_warning=f(spec.warning_text),
+        name_address=f(spec.name_address or None),
+        country_of_origin=f(spec.country),
     )
 
 
@@ -112,7 +114,8 @@ def perfect_extractor(spec, image: bytes) -> FixtureExtractor:
 def application_for(spec) -> Application:
     """The application filed for this label (differs from the painted brand on
     the brand-mismatch fixtures, by design)."""
-    return Application(brand_name=spec.filed_brand, class_type=spec.class_type)
+    return Application(brand_name=spec.filed_brand, class_type=spec.class_type, source=spec.source,
+                       applicant_name=spec.applicant, origin=spec.origin)
 
 
 def mandated_warning() -> str:
