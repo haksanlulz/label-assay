@@ -4,7 +4,7 @@
 
 A blind read (Codex gpt-6.1-sol, history stripped) of the merged stack found 26 issues; all reproduced. 25 are fixed test-first on the PR that owns the code: #10 357e70f (reread key keeps `. , / %`), #11 12353d6 (picker accepts the review record), #12 f454930 (replay 503), #13 23b2c6e (spend cap reserves each call's worst case; one process meter; usage log without a cap), #14 151e82b (18 rule fixes, see its commit). Suites: #12 520, #13 545, #14 673, all five merged 713. Demo set: 14 of 14 expected verdicts.
 
-**Open question:** an imported label with no origin filed passes on any country text ("Product of unknown"). Keep, or hold unless a listed country is named (needs a primary-source country list).
+**Decided (operator, 2026-12-08: "Review unlisted (b)"):** with no origin filed, the country read must name a state on the State Department's "Independent States in the World" (fact sheet August 11, 2026, fetched 2026-12-08), else review. Done on #14 in cba9783 (681 passed, CI green). Labels printing "South Korea", "The Bahamas", "Holland", "Scotland" or "PRC" go to review: the source lists "Korea, South", "Bahamas, The" and long forms only.
 
 **Merge order:** #10 and #11 into main, then #12, #13, #14. Merging #10 and #11 with #14 conflicts in CHANGELOG, `web/service.py` imports and `verify/confidence.py` (keep #14's `_NUMERIC_FIELDS` and #10's `_NUMBER`).
 
