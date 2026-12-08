@@ -1,6 +1,6 @@
 ### 2026-12-08 — Blind review of PRs #10 to #14, and the fixes (Opus 5.5)
 
-**Status:** All five merged into main, in order #10 to #14 (final merge e8a252e, CI green; 721 tests and 14 evaluation cases passed before the last push).
+**Status:** All five merged into main, in order #10 to #14 (final merge e8a252e, CI green; 721 tests and 14 evaluation cases passed before the last push). Then #15 (inverted country names, 37709a9), #16 (recorded demo, 781f80e) and Dependabot #9 (setup-uv 10.4.2, 0895d82). No PR open; main CI green at 0895d82.
 
 A blind read (Codex gpt-6.1-sol, history stripped) of the merged stack found 26 issues; all reproduced. 25 are fixed test-first on the PR that owns the code: #10 357e70f (reread key keeps `. , / %`), #11 12353d6 (picker accepts the review record), #12 f454930 (replay 503), #13 23b2c6e (spend cap reserves each call's worst case; one process meter; usage log without a cap), #14 151e82b (18 rule fixes, see its commit). Suites: #12 520, #13 545, #14 673, all five merged 713. Demo set: 14 of 14 expected verdicts.
 
