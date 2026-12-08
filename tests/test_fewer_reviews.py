@@ -344,6 +344,16 @@ def test_strip_reader_reads_a_rendered_line() -> None:
     assert read.box == ((box[0], box[1]), (box[2], box[1]), (box[2], box[3]), (box[0], box[3]))
 
 
+def test_strip_reader_declines_reads_that_differ_by_a_decimal_point(monkeypatch: pytest.MonkeyPatch) -> None:
+    # "40%" and "4.0%" share every letter and digit; the two magnifications
+    # disagree by a factor of ten and must not count as agreeing.
+    from label_assay.extract import ocr
+
+    answers = iter(["40% ALC/VOL", "4.0% ALC/VOL"])
+    monkeypatch.setattr(ocr, "_engine", lambda: lambda array, **kw: ([[next(answers), 0.99, 0.0]], 0.0))
+    assert ocr.reread_boxes(solid_png(400, 200), [(10, 10, 390, 60)]) == [None]
+
+
 def test_strip_reader_declines_a_blank_strip() -> None:
     from label_assay.extract.ocr import reread_boxes
 

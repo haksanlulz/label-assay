@@ -200,7 +200,8 @@ def reread_boxes(
 ) -> list[OcrLine | None]:
     """Read each (left, top, right, bottom) strip of the upright image as one
     line of text, skipping detection, and answer only where two magnified reads
-    agree character for character (letters and digits, case ignored).
+    agree character for character (letters, digits and the marks . , / %,
+    case ignored).
 
     The full-page read finds lines with a detector and then recognises each
     crop it cut. Both steps lose text that is plainly on the label: the
@@ -240,7 +241,9 @@ def reread_boxes(
                 if not result:
                     break
                 reads.append((str(result[0][0]).strip(), float(result[0][1])))
-            keys = {"".join(ch for ch in text.casefold() if ch.isalnum()) for text, _score in reads}
+            # Letters and digits, plus the marks that change a number's value
+            # ("40%" and "4.0%", "1/2" and "12"): reads that differ there do not agree.
+            keys = {"".join(ch for ch in text.casefold() if ch.isalnum() or ch in ".,/%") for text, _score in reads}
             if len(reads) < len(_REREAD_SCALES) or len(keys) != 1 or not next(iter(keys)):
                 out.append(None)
                 continue
