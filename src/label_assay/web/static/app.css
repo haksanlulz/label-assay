@@ -70,6 +70,8 @@ button {
   border-radius: 0.25rem; cursor: pointer;
 }
 button:hover { background: var(--primary-dark); }
+/* A one-button form that sits in a row of buttons ("Review this label"). */
+.inline-form { display: inline; margin: 0; }
 
 /* submit-guard progress (upload forms). Hidden until the guard marks the form
    busy. Keyframes rather than a transition: an element revealed from

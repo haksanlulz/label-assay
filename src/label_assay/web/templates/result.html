@@ -18,6 +18,7 @@
 <p class="hint">Checked: {{ checked_at or 'Not recorded in this older report' }}. Automated findings cover only the listed rules, not a complete regulatory approval.</p>
 <button type="button" class="no-print" data-print hidden>Print report / save PDF</button>
 <button type="button" class="no-print" data-download-html hidden>Download printable HTML</button>
+<form class="no-print inline-form" action="/review/start" method="post"><input type="hidden" name="report_json" value="{{ saved_report|tojson|forceescape }}"><button type="submit">Review this label</button></form>
 <button type="button" class="no-print" data-save-report="{{ saved_report|tojson|forceescape }}" hidden>Save report for comparison (JSON)</button><noscript><p class="hint">Printing works from your browser’s own Print command. Saving this report as a file needs JavaScript.</p></noscript>
 <ul class="findings">
   {% for f in report.findings %}

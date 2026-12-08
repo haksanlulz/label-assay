@@ -24,7 +24,12 @@ from label_assay.text.numbers import decimal_commas
 
 _SUPPORT_FLOOR = 0.60  # below this, the model's quote is not corroborated by OCR
 _FIELDS = tuple(Extraction.model_fields)
-_NUMBER = re.compile(r"(?<![\d.,])(\d+(?:\.\d+)?)(?![\d.]|,\d)\s*(%|percent\b|proof\b)?", re.I)
+# A number starts where no digit, point or comma comes before it, so "80" is
+# not read out of "1.80" or ".80". The one exception is a period that closes a
+# word: "Vol.80 Proof" is an abbreviation run onto the proof, which a scan
+# produces whenever it drops the space, and the 80 there is the whole number.
+_NUMBER = re.compile(
+    r"(?:(?<![\d.,])|(?<=[A-Za-z]\.))(\d+(?:\.\d+)?)(?![\d.]|,\d)\s*(%|percent\b|proof\b)?", re.I)
 
 
 def ocr_is_alive(lines: list[OcrLine]) -> bool:

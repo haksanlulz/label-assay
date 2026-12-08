@@ -1,4 +1,10 @@
-"""Stateless review forms: no model calls, stored uploads or replaced verdicts."""
+"""Stateless review forms: no model calls, stored uploads or replaced verdicts.
+
+A review opens three ways: from a result page, which posts its own report
+here (no save and re-upload); from a saved full-report JSON; or from a saved
+review record, reopened with its decisions so pending ones can be finished.
+"""
+import json
 from pathlib import Path
 
 from fastapi import APIRouter, Form, Request, UploadFile
@@ -8,7 +14,8 @@ from fastapi.templating import Jinja2Templates
 from label_assay import __version__
 from label_assay.config import get_settings
 from label_assay.domain.review import (
-    CHOICES, MAX_REVIEW_SOURCE_BYTES, ReviewSource, dump_review, make_review,
+    CHOICES, MAX_REVIEW_RECORD_BYTES, MAX_REVIEW_SOURCE_BYTES, ReviewSource, dump_review, load_review,
+    make_review,
 )
 from label_assay.web.comparison import read_saved_report
 
@@ -20,12 +27,47 @@ _MAX_BYTES = MAX_REVIEW_SOURCE_BYTES
 _MAX_FORM_PART_BYTES = 3 * _MAX_BYTES + len("source_json")
 
 
-def page(request, *, source=None, values=None, error=None, status=200):
+_REVIEW_KIND = "label-assay-human-review"
+
+
+def page(request, *, source=None, values=None, error=None, status=200, reopened=None):
     return _TEMPLATES.TemplateResponse(request, "review.html", {
         "version": __version__, "source": source, "choices": CHOICES,
         "source_json": source.model_dump_json() if source else "",
-        "values": values or {}, "error": error,
+        "values": values or {}, "error": error, "reopened": reopened, "review_kind": _REVIEW_KIND,
     }, status_code=status, headers={"Cache-Control": "no-store"})
+
+
+def _source_from_report(content: bytes, index: int) -> ReviewSource:
+    selected = read_saved_report(content, index)
+    selected["report"] = selected["report"].model_dump(mode="json")
+    return ReviewSource.model_validate(selected)
+
+
+def _reopen(content: bytes):
+    """A saved review record back as the form it was exported from. The record
+    is validated whole first, digest included, so a record whose report was
+    edited after export is refused rather than reopened."""
+    record = load_review(content)
+    source = ReviewSource.model_validate(record.source_report.model_dump(mode="json"))
+    by_rule = {decision.rule_id: decision for decision in record.decisions}
+    values = {"reviewer": record.reviewer, "notes": record.notes}
+    for index, finding in enumerate(source.report.findings):
+        decision = by_rule[finding.rule_id]
+        values[f"decision_{index}"] = decision.choice
+        values[f"note_{index}"] = decision.note
+    pending = sum(decision.choice == "pending" for decision in record.decisions)
+    reopened = {"reviewer": record.reviewer, "reviewed_at": record.reviewed_at.isoformat(timespec="seconds"),
+                "pending": pending, "total": len(record.decisions)}
+    return source, values, reopened
+
+
+def _is_review_record(content: bytes) -> bool:
+    try:
+        data = json.loads(content)
+    except (ValueError, RecursionError):
+        return False
+    return isinstance(data, dict) and data.get("kind") == _REVIEW_KIND
 
 
 @router.get("/review", response_class=HTMLResponse)
@@ -36,18 +78,42 @@ def review_form(request: Request):
 @router.post("/review/load", response_class=HTMLResponse)
 async def review_load(request: Request, report_file: UploadFile, report_index: int = Form(0)):
     try:
-        content = await report_file.read(_MAX_BYTES + 1)
+        content = await report_file.read(MAX_REVIEW_RECORD_BYTES + 1)
+        if len(content) > MAX_REVIEW_RECORD_BYTES:
+            return page(request, error="Choose a file no larger than 32 MB.", status=413)
+        if _is_review_record(content):
+            try:
+                source, values, reopened = _reopen(content)
+            except (ValueError, RecursionError):
+                return page(request, status=422, error="This review record does not match its own report "
+                            "digest or is incomplete, so it cannot be reopened. Start again from the report.")
+            return page(request, source=source, values=values, reopened=reopened)
         if len(content) > _MAX_BYTES:
             return page(request, error="Choose a report no larger than 5 MB.", status=413)
-        selected = read_saved_report(content, report_index)
-        selected["report"] = selected["report"].model_dump(mode="json")
-        source = ReviewSource.model_validate(selected)
-        return page(request, source=source)
+        return page(request, source=_source_from_report(content, report_index))
     except (ValueError, RecursionError):
-        return page(request, error="Choose a completed label row in a valid full-report JSON export.",
-                    status=422)
+        return page(request, error="Choose a completed label row in a valid full-report JSON export, "
+                    "or a saved review record.", status=422)
     finally:
         await report_file.close()
+
+
+@router.post("/review/start", response_class=HTMLResponse)
+async def review_start(request: Request):
+    """The result page's own report, posted from its "Review this label" form."""
+    try:
+        async with request.form(max_files=0, max_fields=1,
+                                max_part_size=_MAX_FORM_PART_BYTES) as form:
+            raw = form.get("report_json")
+            if not isinstance(raw, str) or len(form.multi_items()) != 1:
+                raise ValueError("Missing report.")
+            content = raw.encode("utf-8")
+            if len(content) > _MAX_BYTES:
+                return page(request, error="This report is larger than 5 MB.", status=413)
+            return page(request, source=_source_from_report(content, 0))
+    except (ValueError, RecursionError):
+        return page(request, status=422, error="This report could not be opened for review. "
+                    "Run the check again, or save the report and open it below.")
 
 
 @router.post("/review/export")
