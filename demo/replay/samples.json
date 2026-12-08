@@ -21,13 +21,13 @@
       "title": "Compliant Cabernet Sauvignon",
       "note": "Generated test label (demo_02.png). Built to come out compliant: all checks pass.",
       "image": "images/sample-02.png",
-      "key": "6d2c608b21e600ee2fe83628d61c4df3963f41dba79c0b15de60347a6ac3b7b4",
+      "key": "917c82dfd841638c3c888073cfcd9d83a7a83435ed0f9654266e49709d1455b7",
       "application": {
-        "brand_name": "Mistral Anvil Winery",
+        "brand_name": "Zephyr Cask Vineyards",
         "class_type": "Cabernet Sauvignon",
         "fanciful_name": "",
         "source": "domestic",
-        "applicant_name": "Mistral Anvil Winery",
+        "applicant_name": "Zephyr Cask Vineyards",
         "origin": ""
       }
     },
@@ -66,13 +66,13 @@
       "title": "Vodka: proof does not match the alcohol content",
       "note": "Generated test label (demo_05.png). Built to come out needs correction: 84 proof printed against 40% (5.65, 5.1).",
       "image": "images/sample-05.png",
-      "key": "a15965ac76610887026599b9da0e3ca7bb4d62f22e786f1347a22696aa8bb4a4",
+      "key": "b5fcffd57cf6a995cd4d90049fbe34f6617b1763e7a0d98f33576d9741f3f9ed",
       "application": {
-        "brand_name": "Palisade Ember Spirits",
+        "brand_name": "Ember Sallow Spirits",
         "class_type": "Vodka",
         "fanciful_name": "",
         "source": "domestic",
-        "applicant_name": "Palisade Ember Spirits",
+        "applicant_name": "Ember Sallow Spirits",
         "origin": ""
       }
     },
@@ -141,13 +141,13 @@
       "title": "Cabernet Sauvignon: no \"bottled by\" in the address",
       "note": "Generated test label (demo_10.png). Built to come out needs review: no \"bottled by\" or \"packed by\" (4.35(a)(1)).",
       "image": "images/sample-10.png",
-      "key": "d6400f964b8b02c5bdcd37f292ed7c24804801d93db4eea1cacc55460ef22fe5",
+      "key": "9cd71a47051efb29a48dcbadc4cb881865e64a6c90bc9705c9bc7bc4dfa22266",
       "application": {
-        "brand_name": "Zephyr Cask Vineyards",
+        "brand_name": "Mistral Anvil Winery",
         "class_type": "Cabernet Sauvignon",
         "fanciful_name": "",
         "source": "domestic",
-        "applicant_name": "Zephyr Cask Vineyards",
+        "applicant_name": "Mistral Anvil Winery",
         "origin": ""
       }
     },

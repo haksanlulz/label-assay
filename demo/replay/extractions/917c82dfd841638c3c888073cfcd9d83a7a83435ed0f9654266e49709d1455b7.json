@@ -1,8 +1,8 @@
 {
   "brand_name": {
-    "verbatim": "MISTRAL ANVIL WINERY",
+    "verbatim": "ZEPHYR CASK VINEYARDS",
     "found": true,
-    "value": "MISTRAL ANVIL WINERY"
+    "value": "ZEPHYR CASK VINEYARDS"
   },
   "class_type": {
     "verbatim": "Cabernet Sauvignon",
@@ -10,14 +10,14 @@
     "value": "Cabernet Sauvignon"
   },
   "alcohol_content": {
-    "verbatim": "Alcohol 13.5% by Volume",
+    "verbatim": "13.5% Alc. by Vol.",
     "found": true,
-    "value": "Alcohol 13.5% by Volume"
+    "value": "13.5% Alc. by Vol."
   },
   "net_contents": {
-    "verbatim": "375 mL",
+    "verbatim": "750 mL",
     "found": true,
-    "value": "375 mL"
+    "value": "750 mL"
   },
   "government_warning": {
     "verbatim": "GOVERNMENT WARNING: (1) According to the Surgeon General, women should not drink alcoholic beverages during pregnancy because of the risk of birth defects. (2) Consumption of alcoholic beverages impairs your ability to drive a car or operate machinery, and may cause health problems.",
@@ -25,9 +25,9 @@
     "value": "GOVERNMENT WARNING: (1) According to the Surgeon General, women should not drink alcoholic beverages during pregnancy because of the risk of birth defects. (2) Consumption of alcoholic beverages impairs your ability to drive a car or operate machinery, and may cause health problems."
   },
   "name_address": {
-    "verbatim": "Cellared and Bottled by Mistral Anvil Winery, Healdsburg, CA",
+    "verbatim": "Produced and Bottled by Zephyr Cask Vineyards, Walla Walla, WA",
     "found": true,
-    "value": "Cellared and Bottled by Mistral Anvil Winery, Healdsburg, CA"
+    "value": "Produced and Bottled by Zephyr Cask Vineyards, Walla Walla, WA"
   },
   "country_of_origin": {
     "verbatim": null,

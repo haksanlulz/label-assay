@@ -550,14 +550,18 @@ def build_corpus(seed: int, count: int) -> list[LabelSpec]:
 _DEMO_PLAN: tuple[tuple[str, str, str, dict, str], ...] = (
     # (base corpus label, defect, expected verdict, changes, note)
     ("bourbon", "compliant", "pass", {}, "all checks pass"),
-    ("cabernet", "compliant", "pass", {},
+    # "skip" passes over that many candidate base labels: the first compliant
+    # Cabernet's warning and the first Vodka's "1 L" are not detected by the scan
+    # at all, which holds them for review, so a pass row and a single-defect row
+    # would show holds a reader of the demo did not come to see.
+    ("cabernet", "compliant", "pass", {"skip": 1},
      "a grape variety in place of a class word (4.34(a)); all checks pass"),
     ("ipa", "compliant", "pass", {}, "all checks pass"),
     ("red-blend", "wine_imported", "pass",
      {"class_type": "Red Wine", "source": "imported", "origin": "France", "country": "Product of France",
       "name_address": "Imported by Larkspur Selections, New York, NY", "applicant": "Larkspur Selections"},
      "imported, with \"imported by\" and the country of origin (4.35(b), 19 CFR 134.11)"),
-    ("vodka", "proof_mismatch", "fail", {"alcohol_text": "40% Alc./Vol. (84 Proof)"},
+    ("vodka", "proof_mismatch", "fail", {"skip": 1, "alcohol_text": "40% Alc./Vol. (84 Proof)"},
      "84 proof printed against 40% (5.65, 5.1)"),
     ("gin", "spirits_nonstandard_fill", "fail", {"net_contents": "800 mL"},
      "800 mL is not a standard of fill for spirits (5.203(a))"),
@@ -593,8 +597,11 @@ def build_demo(seed: int = DEFAULT_SEED, count: int = 100) -> list[LabelSpec]:
     used: set[str] = set()
     out: list[LabelSpec] = []
     for number, (class_key, defect, expected, changes, note) in enumerate(_DEMO_PLAN, start=1):
-        base = next(s for s in corpus if s.class_key == class_key and s.filename not in used
-                    and s.defect == "compliant")
+        changes = dict(changes)
+        skip = changes.pop("skip", 0)
+        candidates = [s for s in corpus if s.class_key == class_key and s.filename not in used
+                      and s.defect == "compliant"]
+        base = candidates[skip]
         used.add(base.filename)
         fields = {k: (v.format(brand=base.brand) if isinstance(v, str) else v) for k, v in changes.items()}
         if defect == "warning_title_case":

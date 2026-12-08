@@ -1,18 +1,18 @@
 {
   "brand_name": {
-    "verbatim": "ZEPHYR CASK VINEYARDS",
+    "verbatim": "EMBER SALLOW SPIRITS",
     "found": true,
-    "value": "ZEPHYR CASK VINEYARDS"
+    "value": "EMBER SALLOW SPIRITS"
   },
   "class_type": {
-    "verbatim": "Cabernet Sauvignon",
+    "verbatim": "Vodka",
     "found": true,
-    "value": "Cabernet Sauvignon"
+    "value": "Vodka"
   },
   "alcohol_content": {
-    "verbatim": "13.5% Alc. by Vol.",
+    "verbatim": "40% Alc./Vol. (84 Proof)",
     "found": true,
-    "value": "13.5% Alc. by Vol."
+    "value": "40% Alc./Vol. (84 Proof)"
   },
   "net_contents": {
     "verbatim": "750 mL",
@@ -25,9 +25,9 @@
     "value": "GOVERNMENT WARNING: (1) According to the Surgeon General, women should not drink alcoholic beverages during pregnancy because of the risk of birth defects. (2) Consumption of alcoholic beverages impairs your ability to drive a car or operate machinery, and may cause health problems."
   },
   "name_address": {
-    "verbatim": "Vinted by Zephyr Cask Vineyards, Sonoma, California",
+    "verbatim": "Distilled and Bottled by Ember Sallow Spirits, Louisville, Kentucky",
     "found": true,
-    "value": "Vinted by Zephyr Cask Vineyards, Sonoma, California"
+    "value": "Distilled and Bottled by Ember Sallow Spirits, Louisville, Kentucky"
   },
   "country_of_origin": {
     "verbatim": null,
