@@ -20,6 +20,13 @@ class Settings(BaseSettings):
     # Threads for one OCR inference. 0 means the CPUs the process can use,
     # container quota included (see extract/ocr.py).
     ocr_threads: int = Field(0, ge=0)
+    # Replay mode (the public demo): a folder written by tools/build_replay_pack.py.
+    # When set, the reader's output is replayed from the pack for its sample
+    # labels, uploads are refused, and no reader client is ever built, so no
+    # key is used and nothing is spent. OCR and the rules still run.
+    replay_dir: str | None = None
+    # Keep a copy of every real reader answer here, keyed for a replay pack.
+    record_dir: str | None = None
 
 
 def get_settings() -> Settings:

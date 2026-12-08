@@ -195,3 +195,17 @@ main.container { overflow-wrap: anywhere; }
   .site-footer { margin-top: 1rem; padding-top: .5rem; padding-bottom: 0; font-size: 8pt; }
   a { color: black; }
 }
+
+/* Replay-mode sample gallery. */
+.samples { list-style: none; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
+.sample { display: flex; flex-direction: column; }
+.sample__img { width: 100%; height: auto; border: 1px solid var(--border); }
+.sample__title { font-size: 1.1rem; margin: .75rem 0 .25rem; }
+.sample__filed { margin: .25rem 0 0; font-size: .95rem; }
+.sample__filed dt { font-weight: 600; }
+.sample__filed dd { margin: 0 0 .25rem; }
+.sample form { margin-top: auto; }
+/* The demo's replay notice. Not an .alert: result pages carry exactly one
+   alert, the verdict, and tools/verify_deploy.py reads the verdict from it. */
+.replay-note { border-left: 0.5rem solid var(--info-line); background: var(--info-bg); padding: 1rem 1.25rem; margin: 0.5rem 0 1rem; }
+.replay-note p { margin: 0; }

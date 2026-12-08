@@ -12,6 +12,7 @@ from fastapi.responses import HTMLResponse, Response
 from fastapi.templating import Jinja2Templates
 
 from label_assay import __version__
+from label_assay.config import get_settings
 from label_assay.domain.review import (
     CHOICES, MAX_REVIEW_RECORD_BYTES, MAX_REVIEW_SOURCE_BYTES, ReviewSource, dump_review, load_review,
     make_review,
@@ -20,6 +21,7 @@ from label_assay.web.comparison import read_saved_report
 
 router = APIRouter()
 _TEMPLATES = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
+_TEMPLATES.env.globals["replay_mode"] = lambda: bool(get_settings().replay_dir)
 _MAX_BYTES = MAX_REVIEW_SOURCE_BYTES
 # URL-encoded form fields count percent escapes and the field name before decoding.
 _MAX_FORM_PART_BYTES = 3 * _MAX_BYTES + len("source_json")

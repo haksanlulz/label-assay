@@ -1,0 +1,113 @@
+{
+  "source": "the generator's ground truth (a perfect reader), not a recorded model run",
+  "samples": [
+    {
+      "id": "sample-01",
+      "title": "Compliant Vodka",
+      "note": "Generated test label (label_002.png). Built to come out compliant.",
+      "image": "images/sample-01.png",
+      "key": "fee1ec300db707f8f4970001e81ad8fe8fe530ff875e9882042ed799be4da308",
+      "application": {
+        "brand_name": "Mistral Anvil Spirits",
+        "class_type": "Vodka",
+        "fanciful_name": ""
+      }
+    },
+    {
+      "id": "sample-02",
+      "title": "Compliant Straight Rye Whiskey",
+      "note": "Generated test label (label_090.png). Built to come out compliant.",
+      "image": "images/sample-02.png",
+      "key": "ec7788eb19e7ee3659283ad3b48712735f7fc2931bf025671dce1fcd6f70e024",
+      "application": {
+        "brand_name": "Marrow Gate Spirits",
+        "class_type": "Straight Rye Whiskey",
+        "fanciful_name": ""
+      }
+    },
+    {
+      "id": "sample-03",
+      "title": "Gold Rum: proof does not match the alcohol content",
+      "note": "Generated test label (label_000.png). Built to come out needs correction.",
+      "image": "images/sample-03.png",
+      "key": "1c04c33b18555c88aefb191d03dec72a1d7427c7b85f78e76a3edd9515216366",
+      "application": {
+        "brand_name": "Larkspur & Sable Distilling Co.",
+        "class_type": "Gold Rum",
+        "fanciful_name": ""
+      }
+    },
+    {
+      "id": "sample-04",
+      "title": "Cabernet Sauvignon: health warning wording altered",
+      "note": "Generated test label (label_020.png). Built to come out needs correction.",
+      "image": "images/sample-04.png",
+      "key": "b9338b308afa6d8973356012a01adcf729bc6946202c319b789b43bc6df065fd",
+      "application": {
+        "brand_name": "Quarry Vane Cellars",
+        "class_type": "Cabernet Sauvignon",
+        "fanciful_name": ""
+      }
+    },
+    {
+      "id": "sample-05",
+      "title": "Red Table Wine: warning heading not in bold",
+      "note": "Generated test label (label_010.png). Built to come out needs correction.",
+      "image": "images/sample-05.png",
+      "key": "ab627d1242de090e7831cacbb882441f70a1c049d76c520ef1cd9d6077e19dfd",
+      "application": {
+        "brand_name": "Windrow Atlas Vineyards",
+        "class_type": "Red Table Wine",
+        "fanciful_name": ""
+      }
+    },
+    {
+      "id": "sample-06",
+      "title": "India Pale Ale: warning heading not in capitals",
+      "note": "Generated test label (label_005.png). Built to come out needs correction.",
+      "image": "images/sample-06.png",
+      "key": "803723ac76824a17b8d537158da30dff13a935a4e28835a55c116d3d51862ce2",
+      "application": {
+        "brand_name": "Quarry Vane Brewing Co.",
+        "class_type": "India Pale Ale",
+        "fanciful_name": ""
+      }
+    },
+    {
+      "id": "sample-07",
+      "title": "India Pale Ale: no health warning found",
+      "note": "Generated test label (label_017.png). Built to come out needs review.",
+      "image": "images/sample-07.png",
+      "key": "552d07fb932e791546d9ae89a28555e6a4872d62a5800166844d16b0949ffa87",
+      "application": {
+        "brand_name": "Heron Paddock Beer Co.",
+        "class_type": "India Pale Ale",
+        "fanciful_name": ""
+      }
+    },
+    {
+      "id": "sample-08",
+      "title": "Gold Rum: brand differs from the application",
+      "note": "Generated test label (label_012.png). Built to come out needs correction.",
+      "image": "images/sample-08.png",
+      "key": "b0a7cb6b8ddeaaae27952a795f8d5da56e78d2739d3cb0a019a22196abacb040",
+      "application": {
+        "brand_name": "Dapple Forge Spirits",
+        "class_type": "Gold Rum",
+        "fanciful_name": ""
+      }
+    },
+    {
+      "id": "sample-09",
+      "title": "Lager Beer: brand differs from the application",
+      "note": "Generated test label (label_001.png). Built to come out needs review.",
+      "image": "images/sample-09.png",
+      "key": "fcd5cbf9d1fddba7ffd85e59a56dac3fc4d3714265539471d847f6b4238ecd05",
+      "application": {
+        "brand_name": "Larkspur & Sable Brweing Co.",
+        "class_type": "Lager Beer",
+        "fanciful_name": ""
+      }
+    }
+  ]
+}

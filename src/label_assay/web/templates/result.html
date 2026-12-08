@@ -3,6 +3,9 @@
 {% block main %}
 <a class="back" href="{{ back_url }}">&larr; {{ back_label }}</a>
 {% if filename %}<p class="lead">{{ filename }}</p>{% endif %}
+{% if replay_source %}
+<p class="replay-note" role="note">Demo: the AI reader's transcription of this sample was replayed from {{ replay_source }}. The text scan, the bold measurement and the rules ran just now on the real image.{% if application %} Checked against the application as filed: brand &ldquo;{{ application.brand_name }}&rdquo;{% if application.fanciful_name %}, fanciful name &ldquo;{{ application.fanciful_name }}&rdquo;{% endif %}, class or type &ldquo;{{ application.class_type }}&rdquo;.{% endif %}</p>
+{% endif %}
 
 <div class="alert alert--{{ display_verdict.value }}">
   <h1 class="alert__heading">{{ heading }}</h1>
@@ -74,8 +77,8 @@
 {% if preview %}
 {# The image round-trips inside this response as a data: URI; the server keeps no copy. #}
 <details class="label-preview">
-  <summary>Show the label image you uploaded</summary>
-  <img class="label-preview__img" src="{{ preview }}" alt="The label image you uploaded for this check">
+  <summary>{% if replay_source %}Show the sample label image{% else %}Show the label image you uploaded{% endif %}</summary>
+  <img class="label-preview__img" src="{{ preview }}" alt="{% if replay_source %}The sample label image for this check{% else %}The label image you uploaded for this check{% endif %}">
 </details>
 {% endif %}
 {% endblock %}

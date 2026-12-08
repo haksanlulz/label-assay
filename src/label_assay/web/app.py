@@ -41,7 +41,7 @@ from label_assay.web import batch as batchmod
 from label_assay.web.budget import DailyBudget
 from label_assay.web.comparison import compare_reports, read_saved_report
 from label_assay.web.review import router as review_router
-from label_assay.web.service import ExtractionUnavailable, check_label, default_extractor
+from label_assay.web.service import ExtractionUnavailable, check_label, default_extractor, replay_pack
 
 logger = logging.getLogger(__name__)
 
@@ -52,6 +52,7 @@ _BUDGET = DailyBudget(limit_usd=get_settings().daily_budget_usd)
 
 _WEB = Path(__file__).parent
 _TEMPLATES = Jinja2Templates(directory=str(_WEB / "templates"))
+_TEMPLATES.env.globals["replay_mode"] = lambda: bool(get_settings().replay_dir)
 
 _MAX_BYTES = 5 * 1024 * 1024
 _MAGIC = (b"\x89PNG\r\n\x1a\n", b"\xff\xd8\xff")
@@ -142,7 +143,11 @@ async def _lifespan(_app: FastAPI):
     set_engine_threads(get_settings().ocr_threads)  # before the first read builds the engine
     logger.info("OCR engine options: %s", engine_options() or "engine default")
     await asyncio.to_thread(_ocr_status)
-    if _WARM_ON_STARTUP and get_settings().anthropic_api_key:
+    # Replay mode loads its pack here, so a broken pack fails the boot, and
+    # never warms the reader: the demo makes no reader call at all.
+    if replay_pack(get_settings()) is not None:
+        logger.info("Replay mode: %d sample labels", len(replay_pack(get_settings()).samples))
+    elif _WARM_ON_STARTUP and get_settings().anthropic_api_key:
         # Fire-and-forget: startup never blocks on (or crashes from) a network
         # call — _warm_reader catches everything and only logs.
         task = asyncio.create_task(asyncio.to_thread(_warm_reader))
@@ -346,6 +351,22 @@ app.add_middleware(_RequestSizeCeiling, max_bytes=_MAX_REQUEST_BYTES)
 # so preloading the registrable domain is not ours to claim; the host serves
 # HTTPS only, so the app-emitted header is honored end to end (and is simply
 # ignored over local plain-HTTP docker compose).
+# Routes that take a visitor's file. Replay mode (the public demo) refuses them
+# all before the body is read: the demo judges its own sample labels and
+# nothing else. /review/start stays open, because it takes a report the app
+# itself rendered, not a file.
+_UPLOAD_ROUTES = {("POST", "/check"), ("GET", "/batch"), ("POST", "/batch"), ("POST", "/compare"),
+                  ("POST", "/review/load")}
+
+
+@app.middleware("http")
+async def _replay_guard(request: Request, call_next):
+    if (request.method, request.url.path.rstrip("/") or "/") in _UPLOAD_ROUTES and get_settings().replay_dir:
+        return _error_page(request, "This demo checks its own sample labels only and takes no uploads. "
+                           "Pick a sample on the front page.", 403)
+    return await call_next(request)
+
+
 _SECURITY_HEADERS = {
     "Content-Security-Policy": (
         "default-src 'self'; img-src 'self' data:; style-src 'self'; "
@@ -403,6 +424,8 @@ def _report_page(
     back_url: str = "/",
     back_label: str = "Check another label",
     checked_at: str | None = None,
+    replay_source: str | None = None,
+    application: Application | None = None,
 ) -> HTMLResponse:
     heading, summary = _VERDICT_COPY.get(report.verdict, ("Result", ""))
     display_verdict = report.verdict
@@ -434,6 +457,8 @@ def _report_page(
                 "back_url": back_url,
                 "back_label": back_label,
                 "checked_at": checked_at,
+                "replay_source": replay_source,
+                "application": application,
                 "saved_report": {"schema_version": 1, "app_version": __version__, "items": [{
                     "filename": filename or "single-label", "status": "done",
                     "checked_at": checked_at, "report": report.model_dump(mode="json"),
@@ -493,8 +518,15 @@ def health() -> dict[str, object]:
     rulebook = load_rulebook()
     settings = get_settings()
     ocr = _ocr_status()
+    if replay_pack(settings) is not None:
+        # The demo spends nothing and needs no key: ready means OCR is ready.
+        return {"status": "ok" if ocr == "ready" else "degraded", "mode": "replay", "version": __version__,
+                "rulebook_version": rulebook.version, "rulebook_rules": len(rulebook.rules),
+                "ai_reader": "replayed", "samples": len(replay_pack(settings).samples), "ocr": ocr,
+                "ocr_threads": _ocr_threads(), "instance": os.environ.get("HOSTNAME", "local")}
     spent = _BUDGET.exhausted()
     return {
+        "mode": "live",
         # The top-level status must not contradict the subsystem fields below.
         # A spent daily budget refuses every check, so it is not "ok" either.
         # ai_reader says a key is present, not that the provider accepts it;
@@ -519,7 +551,43 @@ def health() -> dict[str, object]:
 
 @app.get("/", response_class=HTMLResponse)
 def index(request: Request) -> HTMLResponse:
+    pack = replay_pack(get_settings())
+    if pack is not None:
+        return _TEMPLATES.TemplateResponse(request, "replay.html", _ctx({"pack": pack}))
     return _TEMPLATES.TemplateResponse(request, "index.html", _ctx({}))
+
+
+@app.get("/replay/samples/{sample_id}")
+def replay_sample_image(sample_id: str) -> Response:
+    pack = replay_pack(get_settings())
+    sample = pack.sample(sample_id) if pack is not None else None
+    if sample is None:
+        return Response(status_code=404)
+    return Response(sample.image, media_type="image/png", headers={"Cache-Control": "public, max-age=3600"})
+
+
+@app.post("/check/sample", response_class=HTMLResponse)
+async def check_sample(request: Request, sample_id: str = Form(...)) -> HTMLResponse:
+    """Replay mode only: check one of the pack's sample labels against the
+    application filed with it. The local OCR and the rules run on the real
+    image; the reader's output is replayed from the pack."""
+    pack = replay_pack(get_settings())
+    sample = pack.sample(sample_id) if pack is not None else None
+    if sample is None:
+        return _error_page(request, "There is no such sample label.", 404)
+    started = time.perf_counter()
+    try:
+        result = await asyncio.to_thread(check_label, sample.image, sample.application,
+                                         extractor=pack.extractor(), log_context="replay")
+    except ExtractionUnavailable as exc:
+        # The same clean 503 page /check gives, not a server error.
+        return _error_page(request, str(exc), 503)
+    elapsed = time.perf_counter() - started
+    preview = await asyncio.to_thread(_preview_data_uri, result.image)
+    return _report_page(request, result.report, result.extraction, elapsed=elapsed, preview=preview,
+                        filename=sample.title, back_label="Pick another sample",
+                        checked_at=datetime.now(timezone.utc).isoformat(),
+                        replay_source=pack.source, application=sample.application)
 
 
 @app.post("/check", response_class=HTMLResponse)

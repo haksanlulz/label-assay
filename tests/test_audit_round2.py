@@ -122,7 +122,7 @@ def test_budget_reports_exhaustion_without_spending() -> None:
 
 def test_health_is_degraded_when_the_daily_budget_is_spent(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(webapp, "_ocr_status", lambda: "ready")
-    monkeypatch.setattr(webapp, "get_settings", lambda: type("S", (), {"anthropic_api_key": "k"})())
+    monkeypatch.setattr(webapp, "get_settings", lambda: type("S", (), {"anthropic_api_key": "k", "replay_dir": None, "record_dir": None})())
     monkeypatch.setattr(webapp, "_BUDGET", DailyBudget(limit_usd=0.0))
     payload = client.get("/health").json()
     assert payload["budget"] == "exhausted"

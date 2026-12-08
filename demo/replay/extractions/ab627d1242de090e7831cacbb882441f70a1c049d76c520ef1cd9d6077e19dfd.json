@@ -1,0 +1,27 @@
+{
+  "brand_name": {
+    "verbatim": "Windrow Atlas Vineyards",
+    "found": true,
+    "value": "Windrow Atlas Vineyards"
+  },
+  "class_type": {
+    "verbatim": "Red Table Wine",
+    "found": true,
+    "value": "Red Table Wine"
+  },
+  "alcohol_content": {
+    "verbatim": "Alc. 12.5% by Vol.",
+    "found": true,
+    "value": "Alc. 12.5% by Vol."
+  },
+  "net_contents": {
+    "verbatim": "1 L",
+    "found": true,
+    "value": "1 L"
+  },
+  "government_warning": {
+    "verbatim": "GOVERNMENT WARNING: (1) According to the Surgeon General, women should not drink alcoholic beverages during pregnancy because of the risk of birth defects. (2) Consumption of alcoholic beverages impairs your ability to drive a car or operate machinery, and may cause health problems.",
+    "found": true,
+    "value": "GOVERNMENT WARNING: (1) According to the Surgeon General, women should not drink alcoholic beverages during pregnancy because of the risk of birth defects. (2) Consumption of alcoholic beverages impairs your ability to drive a car or operate machinery, and may cause health problems."
+  }
+}

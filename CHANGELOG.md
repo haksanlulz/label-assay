@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased, replay demo
+
+- Replay mode (`REPLAY_DIR`) for the public demo. A gallery of sample labels replaces the upload form, the OCR and the rules run live on each sample, the reader's transcription is replayed from a pack, every upload route answers 403, and no reader client is ever built.
+- `RECORD_DIR` keeps every real reader answer, keyed for a replay pack. `tools/build_replay_pack.py` builds a pack from recorded answers or, labelled as such, from the generator's ground truth.
+- `demo/replay/`: nine generated sample labels, one of each kind in the corpus, with ground-truth transcriptions until a recorded run replaces them.
+
 ## Unreleased, review flow and CI
 
 - **Review this label** on every result page opens the review form on that report directly; no saving and re-uploading the JSON.

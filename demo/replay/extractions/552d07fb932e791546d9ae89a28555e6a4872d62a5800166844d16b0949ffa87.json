@@ -1,0 +1,27 @@
+{
+  "brand_name": {
+    "verbatim": "Heron Paddock Beer Co.",
+    "found": true,
+    "value": "Heron Paddock Beer Co."
+  },
+  "class_type": {
+    "verbatim": "India Pale Ale",
+    "found": true,
+    "value": "India Pale Ale"
+  },
+  "alcohol_content": {
+    "verbatim": "6.2% ALC/VOL",
+    "found": true,
+    "value": "6.2% ALC/VOL"
+  },
+  "net_contents": {
+    "verbatim": "355 mL",
+    "found": true,
+    "value": "355 mL"
+  },
+  "government_warning": {
+    "verbatim": null,
+    "found": false,
+    "value": null
+  }
+}
