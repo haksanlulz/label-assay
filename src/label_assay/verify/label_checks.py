@@ -550,8 +550,22 @@ def _state_names() -> tuple[str, ...]:
     names = []
     for line in path.read_text(encoding="utf-8").splitlines():
         if line.strip() and not line.startswith("#"):
-            names += [_fold(name) for name in line.split("\t")[1:]]
+            for name in line.split("\t")[1:]:
+                names += [_fold(form) for form in _label_forms(name)]
     return tuple(name for name in names if name)
+
+
+def _label_forms(name: str) -> list[str]:
+    """The name as the source writes it, and for a short form it writes
+    inverted ("Korea, South", "Bahamas, The") the order a label prints it
+    ("South Korea", "The Bahamas"), also without a leading "The" ("Bahamas")."""
+    forms = [name]
+    head, sep, tail = name.rpartition(", ")
+    if sep:
+        forms.append(f"{tail} {head}")
+        if tail.lower() == "the":
+            forms.append(head)
+    return forms
 
 
 def _names_a_listed_state(text: str) -> bool:

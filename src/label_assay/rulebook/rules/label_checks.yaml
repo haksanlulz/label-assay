@@ -300,7 +300,8 @@ rules:
       unless the country read is a name the U.S. Department of State gives
       for an independent state ("Independent States in the World", fact
       sheet of August 11, 2026, fetched 2026-12-08; rulebook/data/
-      independent_states_2026.txt). Not applied to domestic
+      independent_states_2026.txt), a name it writes inverted ("Korea,
+      South") also read in label order. Not applied to domestic
       products, and not checked when the application does not say.
     match:
       strategy: country_of_origin

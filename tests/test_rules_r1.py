@@ -225,6 +225,19 @@ def test_the_importer_phrase_is_followed_by_a_name(address, expected):
     ("Product of Cote d'Ivoire", Verdict.PASS),
     ("Product of Türkiye", Verdict.PASS),
     ("Product of Nigeria", Verdict.PASS),
+    # The source writes some short forms inverted ("Korea, South"); a label
+    # prints them in normal order, with or without "The".
+    ("Product of South Korea", Verdict.PASS),
+    ("Product of North Korea", Verdict.PASS),
+    ("Product of The Bahamas", Verdict.PASS),
+    ("Product of Bahamas", Verdict.PASS),
+    ("Product of The Gambia", Verdict.PASS),
+    # Names the source does not give still go to review.
+    ("Product of Korea", Verdict.NEEDS_REVIEW),
+    ("Product of Scotland", Verdict.NEEDS_REVIEW),
+    ("Product of Holland", Verdict.NEEDS_REVIEW),
+    ("Product of England", Verdict.NEEDS_REVIEW),
+    ("Made in the PRC", Verdict.NEEDS_REVIEW),
 ])
 def test_with_no_origin_filed_the_country_read_must_be_a_listed_state(country, expected):
     # 19 CFR 134.11: the English name of the country. With nothing filed to
