@@ -39,17 +39,24 @@ def cost_usd(model: str, usage: dict) -> float:
 
 class OpenAIExtractor:
     def __init__(self, api_key: str, model: str = "gpt-6.2-sol", effort: str = "medium", *,
-                 timeout: float = 600.0, spend: SpendCap | None = None, client: httpx.Client | None = None) -> None:
+                 timeout: float = 600.0, spend: SpendCap | None = None, client: httpx.Client | None = None,
+                 max_output_tokens: int = 8000, max_input_tokens: int = 8000) -> None:
         if model not in _PRICES:
             raise ValueError(f"no price recorded for {model!r}; add it to _PRICES from the provider's page first")
+        if max_output_tokens <= 0 or max_input_tokens <= 0:
+            raise ValueError("token limits must be positive")
         self._client = client or httpx.Client(base_url="https://api.openai.com/v1", timeout=timeout)
         self._headers = {"Authorization": f"Bearer {api_key}"}
         self._model = model
         self._effort = effort
         self._spend = spend
+        # Reasoning tokens count toward max_output_tokens, so the provider stops
+        # the reply there; the input allowance sizes the reservation only.
+        self._max_output_tokens = max_output_tokens
+        self._ceiling = cost_usd(model, {"input_tokens": max_input_tokens, "output_tokens": max_output_tokens})
 
     def extract(self, image: bytes) -> Extraction:
-        reserved = self._spend.reserve() if self._spend else 0.0
+        reserved = self._spend.reserve(self._ceiling) if self._spend else 0.0
         usage = None
         try:
             data = base64.b64encode(image).decode("ascii")
@@ -57,6 +64,7 @@ class OpenAIExtractor:
                 "model": self._model,
                 "store": False,
                 "reasoning": {"effort": self._effort},
+                "max_output_tokens": self._max_output_tokens,
                 "input": [{"role": "user", "content": [
                     {"type": "input_image", "image_url": f"data:{media_type(image)};base64,{data}"},
                     {"type": "input_text", "text": READER_PROMPT},

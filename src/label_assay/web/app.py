@@ -578,8 +578,12 @@ async def check_sample(request: Request, sample_id: str = Form(...)) -> HTMLResp
     if sample is None:
         return _error_page(request, "There is no such sample label.", 404)
     started = time.perf_counter()
-    result = await asyncio.to_thread(check_label, sample.image, sample.application,
-                                     extractor=pack.extractor(), log_context="replay")
+    try:
+        result = await asyncio.to_thread(check_label, sample.image, sample.application,
+                                         extractor=pack.extractor(), log_context="replay")
+    except ExtractionUnavailable as exc:
+        # The same clean 503 page /check gives, not a server error.
+        return _error_page(request, str(exc), 503)
     elapsed = time.perf_counter() - started
     preview = await asyncio.to_thread(_preview_data_uri, result.image)
     return _report_page(request, result.report, result.extraction, elapsed=elapsed, preview=preview,

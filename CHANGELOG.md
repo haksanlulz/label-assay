@@ -15,7 +15,7 @@
 ## Unreleased, second reader
 
 - `READER=openai` reads labels with an OpenAI model (`OPENAI_MODEL`, default `gpt-6.2-sol`; `OPENAI_EFFORT`) through the Responses API with a strict JSON schema. `READER=haiku`, the default, is unchanged. Both readers share one prompt and one schema (`extract/prompt.py`).
-- `SPEND_CAP_USD` stops reader calls before the next one could pass the cap, and `USAGE_LOG` writes the token counts and cost of every call.
+- `SPEND_CAP_USD` stops reader calls before the next one could pass the cap, and `USAGE_LOG` writes the token counts and cost of every call, with or without a cap. Each request carries `OPENAI_MAX_OUTPUT_TOKENS` (default 8000), and each call is reserved at that limit plus `OPENAI_MAX_INPUT_TOKENS` (default 8000) at full price, so the cap holds even when calls run at once. One meter serves the whole process.
 - Start-up warm-up and `/health` follow the selected reader; `WARM_READER=false` turns the warm-up off.
 - `docs/evaluation/gpt-6.2-sol-2026-12-08/`: the 100-label run with `gpt-6.2-sol` at effort `max`. Same verdict as the Haiku run on all 100 labels, 0 false passes, 0 false fails, $0.0131 a label.
 

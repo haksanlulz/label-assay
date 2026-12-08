@@ -6,6 +6,7 @@ instead of a stack trace.
 from __future__ import annotations
 
 import logging
+import threading
 import time
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
@@ -54,7 +55,23 @@ class CheckResult(NamedTuple):
 # and building a fresh one per request pays a new TCP+TLS handshake against the
 # 5-second target. The batch path already reuses one; this makes the single path
 # match.
-_EXTRACTORS: dict[tuple[str, str], ExtractorPort] = {}
+_EXTRACTORS: dict[tuple, ExtractorPort] = {}
+# Lookup and build happen under one lock, so two first requests (or a request
+# racing the startup warm-up) share one reader and one ledger.
+_EXTRACTORS_LOCK = threading.Lock()
+# One spend meter for the whole process, shared by every paid reader. Its cap
+# and log follow the current settings; what it has counted is never reset.
+_METER: SpendCap | None = None
+
+
+def _process_meter(settings: Settings) -> SpendCap:
+    global _METER
+    log_path = Path(settings.usage_log) if settings.usage_log else None
+    if _METER is None:
+        _METER = SpendCap(settings.spend_cap_usd, log_path=log_path)
+    else:
+        _METER.configure(settings.spend_cap_usd, log_path)
+    return _METER
 
 
 _PACKS: dict[str, ReplayPack] = {}
@@ -80,23 +97,25 @@ def default_extractor(settings: Settings) -> ExtractorPort:
     if settings.reader == "openai":
         if not settings.openai_api_key:
             raise ExtractionUnavailable("The label reader is not configured on this server.")
-        key = ("openai", settings.openai_api_key, settings.openai_model, settings.openai_effort)
-        extractor = _EXTRACTORS.get(key)
-        if extractor is None:
-            spend = None
-            if settings.spend_cap_usd:
-                spend = SpendCap(settings.spend_cap_usd, first_estimate_usd=settings.spend_first_estimate_usd,
-                                 log_path=Path(settings.usage_log) if settings.usage_log else None)
-            extractor = _EXTRACTORS[key] = OpenAIExtractor(
-                api_key=settings.openai_api_key, model=settings.openai_model,
-                effort=settings.openai_effort, spend=spend)
+        key = ("openai", settings.openai_api_key, settings.openai_model, settings.openai_effort,
+               settings.openai_max_output_tokens, settings.openai_max_input_tokens)
+        with _EXTRACTORS_LOCK:
+            meter = _process_meter(settings)
+            extractor = _EXTRACTORS.get(key)
+            if extractor is None:
+                extractor = _EXTRACTORS[key] = OpenAIExtractor(
+                    api_key=settings.openai_api_key, model=settings.openai_model,
+                    effort=settings.openai_effort, spend=meter,
+                    max_output_tokens=settings.openai_max_output_tokens,
+                    max_input_tokens=settings.openai_max_input_tokens)
     else:
         if not settings.anthropic_api_key:
             raise ExtractionUnavailable("The label reader is not configured on this server.")
         key = (settings.anthropic_api_key, settings.haiku_model)
-        extractor = _EXTRACTORS.get(key)
-        if extractor is None:
-            extractor = _EXTRACTORS[key] = HaikuExtractor(api_key=key[0], model=key[1])
+        with _EXTRACTORS_LOCK:
+            extractor = _EXTRACTORS.get(key)
+            if extractor is None:
+                extractor = _EXTRACTORS[key] = HaikuExtractor(api_key=key[0], model=key[1])
     if settings.record_dir:
         return RecordingExtractor(extractor, Path(settings.record_dir))
     return extractor

@@ -27,12 +27,17 @@ class Settings(BaseSettings):
     openai_api_key: str | None = None
     openai_model: str = "gpt-6.2-sol"
     openai_effort: str = "medium"
+    # Every OpenAI request carries this output limit (reasoning included); the
+    # reply stops there. The input allowance only sizes each call's reservation
+    # against the cap: a call is reserved at both limits at full price.
+    openai_max_output_tokens: int = Field(8000, gt=0)
+    openai_max_input_tokens: int = Field(8000, gt=0)
     # A hard cap on what the paid reader may spend in this process, counted
     # from the usage each reply reports (extract/spend.py). Unset means no cap
     # beyond the daily budget's estimate.
     spend_cap_usd: float | None = Field(None, gt=0, allow_inf_nan=False)
-    spend_first_estimate_usd: float = Field(0.05, gt=0, allow_inf_nan=False)
     # One JSON line per paid call: tokens, reasoning tokens, cost, running total.
+    # Works with or without a cap.
     usage_log: str | None = None
     # One reader call at startup so the first user does not pay the cold start.
     # It is a paid call; a scoring run turns it off so every call is a label.
