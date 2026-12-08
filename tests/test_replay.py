@@ -123,6 +123,18 @@ def test_a_sample_is_checked_with_live_ocr_and_the_replayed_reader(replay_client
     assert "Findings" in page.text
 
 
+def test_a_sample_whose_reading_is_unavailable_gets_the_clean_503_page(replay_client, monkeypatch):
+    from label_assay.web.service import ExtractionUnavailable
+
+    def unavailable(*_args, **_kwargs):
+        raise ExtractionUnavailable("The label reader is unavailable right now.")
+
+    monkeypatch.setattr("label_assay.web.app.check_label", unavailable)
+    page = replay_client.post("/check/sample", data={"sample_id": "sample-0"})
+    assert page.status_code == 503
+    assert "The label reader is unavailable right now." in page.text
+
+
 def test_an_unknown_sample_is_not_found(replay_client):
     assert replay_client.post("/check/sample", data={"sample_id": "../samples.json"}).status_code == 404
 
