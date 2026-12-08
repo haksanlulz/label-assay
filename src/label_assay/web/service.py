@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import logging
 import time
+from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 from typing import NamedTuple
 
@@ -21,6 +22,7 @@ from label_assay.extract.images import (
     transpose_image,
 )
 from label_assay.extract.ocr import OcrLine, read_lines
+from label_assay.extract.replay import RecordingExtractor, ReplayPack, load_pack
 from label_assay.rulebook.loader import Rulebook, load_rulebook
 from label_assay.verify.confidence import corroborates_exactly
 from label_assay.verify.engine import verify
@@ -53,13 +55,34 @@ class CheckResult(NamedTuple):
 _EXTRACTORS: dict[tuple[str, str], ExtractorPort] = {}
 
 
+_PACKS: dict[str, ReplayPack] = {}
+
+
+def replay_pack(settings: Settings) -> ReplayPack | None:
+    """The demo's sample pack when the server runs in replay mode, else None.
+    A pack that does not load is a deployment error and raises."""
+    if not settings.replay_dir:
+        return None
+    pack = _PACKS.get(settings.replay_dir)
+    if pack is None:
+        pack = _PACKS[settings.replay_dir] = load_pack(Path(settings.replay_dir))
+    return pack
+
+
 def default_extractor(settings: Settings) -> ExtractorPort:
+    # Replay mode is checked first and returns before a key is even looked at:
+    # the demo must not be able to reach the paid reader, whatever else is set.
+    pack = replay_pack(settings)
+    if pack is not None:
+        return pack.extractor()
     if not settings.anthropic_api_key:
         raise ExtractionUnavailable("The label reader is not configured on this server.")
     key = (settings.anthropic_api_key, settings.haiku_model)
     extractor = _EXTRACTORS.get(key)
     if extractor is None:
         extractor = _EXTRACTORS[key] = HaikuExtractor(api_key=key[0], model=key[1])
+    if settings.record_dir:
+        return RecordingExtractor(extractor, Path(settings.record_dir))
     return extractor
 
 

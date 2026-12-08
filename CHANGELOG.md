@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased, replay demo
+
+- Replay mode (`REPLAY_DIR`) for the public demo. A gallery of sample labels replaces the upload form, the OCR and the rules run live on each sample, the reader's transcription is replayed from a pack, every upload route answers 403, and no reader client is ever built.
+- `RECORD_DIR` keeps every real reader answer, keyed for a replay pack. `tools/build_replay_pack.py` builds a pack from recorded answers or, labelled as such, from the generator's ground truth.
+- `demo/replay/`: nine generated sample labels, one of each kind in the corpus, with ground-truth transcriptions until a recorded run replaces them.
+
 ## Unreleased, 2026-11-12
 
 - The OCR engine's thread pool follows the CPUs the container may use (cgroup quota, or the visible cores), not the host's core count. `OCR_THREADS` overrides it; `/health` reports `ocr_threads`.

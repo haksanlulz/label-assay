@@ -124,7 +124,7 @@ Wiring audit, same date: no `assert_called` or `assert_awaited` anywhere; 4 test
 
 ## Deploying
 
-Pushes to `main` deploy automatically. `.github/workflows/hf-deploy.yml` runs `uv run pytest` and `uv run ruff check .` in a `test` job, and only when both pass does the `deploy` job push a one-commit build snapshot of the tree to the Hugging Face Space, which builds and runs the same Docker image as a single container (the in-process batch job store requires exactly one instance). A second workflow, `.github/workflows/uptime.yml`, probes the deployed instance on a six-hour schedule and exercises one end-to-end check against a committed fixture, so a degraded subsystem emails and the free-tier Space never idles into sleep. A push is the only thing that moves the deployment. Local commits that aren't pushed, or a green suite on uncommitted work, leave the public URL serving older code with no local signal. After every push:
+When the deploy workflow is enabled, pushes to `main` deploy automatically (as of 2026-12-07 it and the scheduled health check are disabled on GitHub, and the Space answers 503). `.github/workflows/hf-deploy.yml` runs `uv run pytest` and `uv run ruff check .` in a `test` job, and only when both pass does the `deploy` job push a one-commit build snapshot of the tree to the Hugging Face Space, which builds and runs the same Docker image as a single container (the in-process batch job store requires exactly one instance). A second workflow, `.github/workflows/uptime.yml`, probes the deployed instance on a six-hour schedule and exercises one end-to-end check against a committed fixture, so a degraded subsystem emails and the free-tier Space never idles into sleep. A push is the only thing that moves the deployment. Local commits that aren't pushed, or a green suite on uncommitted work, leave the public URL serving older code with no local signal. After every push:
 
 ```
 uv run python tools/verify_deploy.py                 # against the deployed Space URL
@@ -132,6 +132,17 @@ uv run python tools/verify_deploy.py --health-only   # same, without spending a 
 ```
 
 It fails unless `/health` answers with every subsystem ready and this tree's exact rulebook hash, removed routes 404, and one timed check of a known-compliant fixture comes back compliant through the deployed instance. The Live link above is only claimed after this passes. A dropped connection means the Space is stopped or still building; the deploy workflow can be re-run by hand from the Actions tab.
+
+### Demo mode (replay)
+
+The public demo runs in replay mode: set `REPLAY_DIR` to a replay pack, such as the committed `demo/replay/` (in the image, `/app/demo/replay`). In replay mode:
+
+- the front page is a gallery of the pack's sample labels, each with the application filed for it and a **Check this label** button;
+- the local OCR, the second look, the bold measurement and the rules run on the sample image; only the AI reader's transcription is replayed from the pack, and every page says where that transcription came from;
+- every route that takes a file (`/check`, `/batch`, `/compare` and `/review/load`) answers 403, and the navigation links to them are hidden;
+- no reader client is built, whatever key is configured, so nothing is spent; `/health` reports `"mode": "replay"` and `"ai_reader": "replayed"`.
+
+A pack is built by `tools/build_replay_pack.py` from a generated corpus. To record a real reader's transcriptions, run a normal instance with `RECORD_DIR` set: every reader answer is kept there, keyed by the pixels the reader was handed. Then pass that folder as `--recorded` with a `--source` line, and the demo will replay real model output. Without `--recorded`, the pack uses the generator's ground truth (a perfect reader) and says so. The committed pack is the ground-truth kind until a recorded run replaces it. Loading a pack checks every image against its key, so a swapped image cannot be judged against another label's transcription.
 
 ## Test Labels
 
