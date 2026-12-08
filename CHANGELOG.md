@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased, review flow and CI
+
+- **Review this label** on every result page opens the review form on that report directly; no saving and re-uploading the JSON.
+- `/review` reopens a saved review record, after checking its digest, with its reviewer, decisions and notes filled in, so pending decisions can be finished.
+- The offline evaluation workflow runs `ruff check`, the whole suite except the live reader tests, and the offline gate, on every pull request and every push to `main`.
+- README: the offline gate's counts are 14 cases and 56 decisions; `/compare` and `/review` are deployed, not local only.
+
 ## Unreleased, 2026-11-12
 
 - The OCR engine's thread pool follows the CPUs the container may use (cgroup quota, or the visible cores), not the host's core count. `OCR_THREADS` overrides it; `/health` reports `ocr_threads`.
