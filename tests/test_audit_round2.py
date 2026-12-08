@@ -122,7 +122,10 @@ def test_budget_reports_exhaustion_without_spending() -> None:
 
 def test_health_is_degraded_when_the_daily_budget_is_spent(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(webapp, "_ocr_status", lambda: "ready")
-    monkeypatch.setattr(webapp, "get_settings", lambda: type("S", (), {"anthropic_api_key": "k", "replay_dir": None, "record_dir": None})())
+    from label_assay.config import Settings
+
+    # A real Settings, not a hand-made stub: a stub misses every field added later.
+    monkeypatch.setattr(webapp, "get_settings", lambda: Settings(anthropic_api_key="k", _env_file=None))
     monkeypatch.setattr(webapp, "_BUDGET", DailyBudget(limit_usd=0.0))
     payload = client.get("/health").json()
     assert payload["budget"] == "exhausted"

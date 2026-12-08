@@ -108,8 +108,8 @@ def _warm_reader() -> None:
     — accepted, because the first click after a deploy is the first impression.
     """
     settings = get_settings()
-    if not settings.anthropic_api_key:
-        return  # nothing to warm and no paid call to make
+    if not settings.reader_key() or not settings.warm_reader:
+        return  # nothing to warm, or a run that wants no call but its labels
     from PIL import Image
 
     buffer = io.BytesIO()
@@ -147,7 +147,7 @@ async def _lifespan(_app: FastAPI):
     # never warms the reader: the demo makes no reader call at all.
     if replay_pack(get_settings()) is not None:
         logger.info("Replay mode: %d sample labels", len(replay_pack(get_settings()).samples))
-    elif _WARM_ON_STARTUP and get_settings().anthropic_api_key:
+    elif _WARM_ON_STARTUP and get_settings().reader_key() and get_settings().warm_reader:
         # Fire-and-forget: startup never blocks on (or crashes from) a network
         # call — _warm_reader catches everything and only logs.
         task = asyncio.create_task(asyncio.to_thread(_warm_reader))
@@ -531,12 +531,14 @@ def health() -> dict[str, object]:
         # A spent daily budget refuses every check, so it is not "ok" either.
         # ai_reader says a key is present, not that the provider accepts it;
         # only a real check can show that (tools/verify_deploy.py runs one).
-        "status": "ok" if ocr == "ready" and settings.anthropic_api_key and not spent else "degraded",
+        "status": "ok" if ocr == "ready" and settings.reader_key() and not spent else "degraded",
         "budget": "exhausted" if spent else "available",
         "version": __version__,
         "rulebook_version": rulebook.version,
         "rulebook_rules": len(rulebook.rules),
-        "ai_reader": "configured" if settings.anthropic_api_key else "not-configured",
+        "ai_reader": "configured" if settings.reader_key() else "not-configured",
+        "reader": settings.reader,
+        "reader_model": settings.reader_model(),
         "ocr": ocr,
         # Threads one OCR read runs on; 0 means the engine sized its own pool
         # because every core is usable. On a host with a CPU quota this is the

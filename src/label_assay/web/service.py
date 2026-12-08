@@ -15,6 +15,8 @@ from label_assay.config import Settings
 from label_assay.domain.models import Application, LabelReport
 from label_assay.extract.base import Extraction, ExtractorPort
 from label_assay.extract.haiku import HaikuExtractor
+from label_assay.extract.openai_reader import OpenAIExtractor
+from label_assay.extract.spend import SpendCap
 from label_assay.extract.images import (
     RIGHT_ANGLE_TRANSPOSES,
     ImageTooLarge,
@@ -75,12 +77,26 @@ def default_extractor(settings: Settings) -> ExtractorPort:
     pack = replay_pack(settings)
     if pack is not None:
         return pack.extractor()
-    if not settings.anthropic_api_key:
-        raise ExtractionUnavailable("The label reader is not configured on this server.")
-    key = (settings.anthropic_api_key, settings.haiku_model)
-    extractor = _EXTRACTORS.get(key)
-    if extractor is None:
-        extractor = _EXTRACTORS[key] = HaikuExtractor(api_key=key[0], model=key[1])
+    if settings.reader == "openai":
+        if not settings.openai_api_key:
+            raise ExtractionUnavailable("The label reader is not configured on this server.")
+        key = ("openai", settings.openai_api_key, settings.openai_model, settings.openai_effort)
+        extractor = _EXTRACTORS.get(key)
+        if extractor is None:
+            spend = None
+            if settings.spend_cap_usd:
+                spend = SpendCap(settings.spend_cap_usd, first_estimate_usd=settings.spend_first_estimate_usd,
+                                 log_path=Path(settings.usage_log) if settings.usage_log else None)
+            extractor = _EXTRACTORS[key] = OpenAIExtractor(
+                api_key=settings.openai_api_key, model=settings.openai_model,
+                effort=settings.openai_effort, spend=spend)
+    else:
+        if not settings.anthropic_api_key:
+            raise ExtractionUnavailable("The label reader is not configured on this server.")
+        key = (settings.anthropic_api_key, settings.haiku_model)
+        extractor = _EXTRACTORS.get(key)
+        if extractor is None:
+            extractor = _EXTRACTORS[key] = HaikuExtractor(api_key=key[0], model=key[1])
     if settings.record_dir:
         return RecordingExtractor(extractor, Path(settings.record_dir))
     return extractor

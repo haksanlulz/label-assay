@@ -7,6 +7,8 @@ real environment variable (the host's secret store); .env is a dev convenience.
 
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -17,6 +19,31 @@ class Settings(BaseSettings):
     anthropic_api_key: str | None = None
     daily_budget_usd: float = Field(5.0, ge=0, allow_inf_nan=False)
     haiku_model: str = "claude-haiku-4-5-20251001"
+    # Which vision provider reads labels. "haiku" is Anthropic's Claude Haiku;
+    # "openai" is OpenAI's Responses API. Switching back is this one setting.
+    reader: Literal["haiku", "openai"] = "haiku"
+    # Read from the process environment, which the credential store's
+    # `secret.py run --secret OPENAI_API_KEY` sets for this one process.
+    openai_api_key: str | None = None
+    openai_model: str = "gpt-6.2-sol"
+    openai_effort: str = "medium"
+    # A hard cap on what the paid reader may spend in this process, counted
+    # from the usage each reply reports (extract/spend.py). Unset means no cap
+    # beyond the daily budget's estimate.
+    spend_cap_usd: float | None = Field(None, gt=0, allow_inf_nan=False)
+    spend_first_estimate_usd: float = Field(0.05, gt=0, allow_inf_nan=False)
+    # One JSON line per paid call: tokens, reasoning tokens, cost, running total.
+    usage_log: str | None = None
+    # One reader call at startup so the first user does not pay the cold start.
+    # It is a paid call; a scoring run turns it off so every call is a label.
+    warm_reader: bool = True
+
+    def reader_key(self) -> str | None:
+        """The key the configured reader uses."""
+        return self.openai_api_key if self.reader == "openai" else self.anthropic_api_key
+
+    def reader_model(self) -> str:
+        return self.openai_model if self.reader == "openai" else self.haiku_model
     # Threads for one OCR inference. 0 means the CPUs the process can use,
     # container quota included (see extract/ocr.py).
     ocr_threads: int = Field(0, ge=0)
