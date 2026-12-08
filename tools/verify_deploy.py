@@ -73,9 +73,26 @@ def health_problems(payload: dict[str, object], expected_version: str) -> list[s
         )
     if payload.get("ocr") != "ready":
         problems.append(f"ocr is {payload.get('ocr')!r}, expected 'ready'")
-    if payload.get("ai_reader") != "configured":
-        problems.append(f"ai_reader is {payload.get('ai_reader')!r}, expected 'configured'")
+    # A replay-mode demo replays the reader and must not have a live one.
+    wanted = "replayed" if payload.get("mode") == "replay" else "configured"
+    if payload.get("ai_reader") != wanted:
+        problems.append(f"ai_reader is {payload.get('ai_reader')!r}, expected {wanted!r}")
     return problems
+
+
+def upload_refusal_problems(status_code: int) -> list[str]:
+    """A replay-mode demo must refuse an upload outright."""
+    if status_code == 403:
+        return []
+    return [f"POST /check with an upload returned {status_code} on the replay demo, expected 403"]
+
+
+def compliant_samples(pack: Path) -> list[tuple[str, str]]:
+    """(id, title) of the demo pack's compliant samples, from this tree's pack."""
+    import json
+
+    manifest = json.loads((pack / "samples.json").read_text(encoding="utf-8"))
+    return [(row["id"], row["title"]) for row in manifest["samples"] if row["title"].startswith("Compliant")]
 
 
 def sample_problems(status_code: int) -> list[str]:
@@ -224,6 +241,7 @@ def main() -> int:
 
     try:
         with httpx.Client(base_url=base_url, timeout=30.0) as client:
+            payload: dict = {}
             health = client.get("/health")
             if health.status_code != 200:
                 problems.append(f"GET /health returned {health.status_code}, expected 200")
@@ -243,9 +261,22 @@ def main() -> int:
 
             problems += sample_problems(client.get("/sample").status_code)
 
+            if payload.get("mode") == "replay" and not problems:
+                # The demo spends nothing, so its probes run even with --health-only:
+                # an upload must be refused, and each compliant sample must come
+                # out compliant through the live OCR and rules.
+                refused = client.post("/check", files={"image": ("probe.png", b"x", "image/png")},
+                                      data={"brand_name": "x", "class_type": "x"})
+                problems += upload_refusal_problems(refused.status_code)
+                for sample_id, title in compliant_samples(REPO / "demo" / "replay"):
+                    response = client.post("/check/sample", data={"sample_id": sample_id}, timeout=args.timeout)
+                    problems += [f"{title}: {p}" for p in check_problems(response.status_code, response.text)]
+                    if response.status_code == 200:
+                        problems += timing_problems(server_elapsed(response.text), args.max_seconds or None)
+                    print(f"  demo sample {sample_id} ({title}): {page_verdict(response.text)}")
             # Do not spend a model call proving behavior on an instance the
             # identity probes already rejected.
-            if not args.health_only and not problems:
+            elif not args.health_only and not problems:
                 probe = pick_probe(_load_rows(manifest))
                 filed = {row["filename"]: row for row in _load_rows(applications)}
                 application = filed[probe["filename"]]

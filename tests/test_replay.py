@@ -155,3 +155,9 @@ def test_the_demo_does_not_link_to_upload_pages(replay_client):
         assert 'href="/compare"' not in page.text
         assert 'href="/review"' not in page.text
     assert "you uploaded" not in replay_client.post("/check/sample", data={"sample_id": "sample-0"}).text
+
+
+def test_the_verdict_is_the_only_alert_on_a_sample_result(replay_client):
+    """verify_deploy.py reads the verdict from the first alert block."""
+    page = replay_client.post("/check/sample", data={"sample_id": "sample-0"}).text
+    assert page.count('class="alert alert--') == 1
