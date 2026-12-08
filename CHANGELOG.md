@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased, country names in label order
+
+- A country the State Department list writes inverted ("Korea, South", "Bahamas, The", "Gambia, The") is also read in the order a label prints it ("South Korea", "The Bahamas", "Bahamas"). The forms are derived from the list's own entries; "Holland", "Scotland", "England" and "PRC" still go to review.
+
 ## Unreleased, wine and malt rules, more fields
 
 - Rules for wine (27 CFR part 4) and malt beverages (part 7) beside the spirits rules, and per-class citations on every rule. The rulebook goes from 4 rules to 21; the table in the README lists each with its citations.

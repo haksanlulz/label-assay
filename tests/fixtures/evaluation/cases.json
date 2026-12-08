@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "rulebook_version": "fa1d87bf735b",
+  "rulebook_version": "07e8537edc04",
   "scope": "Synthetic text and supplied OCR evidence; no vision accuracy or boldness measurement.",
   "cases": [
     {
