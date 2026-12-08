@@ -8,7 +8,7 @@
 <p>From a result page, use <strong>Review this label</strong>. Or select a saved full-report JSON file and its completed label row here, or a saved review record to finish its pending decisions. This step makes no AI call and does not recheck the artwork. Reports are used as supplied; their origin is not authenticated.</p>
 <form action="/review/load" method="post" enctype="multipart/form-data">
   <fieldset><legend>Saved automated report</legend>
-    <label for="report-file">Full report JSON or review record</label><input id="report-file" name="report_file" type="file" accept=".json,application/json" required data-report-select="report-index">
+    <label for="report-file">Full report JSON or review record</label><input id="report-file" name="report_file" type="file" accept=".json,application/json" required data-report-select="report-index" data-accept-review="{{ review_kind }}">
     <label for="report-index">Label row</label><select id="report-index" name="report_index"><option value="0">First label (row 0)</option></select>
   </fieldset>
   <p class="hint">Reports up to 5 MB, review records up to 32 MB. A review record opens its own label; the row choice applies to reports. With JavaScript disabled, the first label in the file is selected.</p>

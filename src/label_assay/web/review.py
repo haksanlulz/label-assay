@@ -32,7 +32,7 @@ def page(request, *, source=None, values=None, error=None, status=200, reopened=
     return _TEMPLATES.TemplateResponse(request, "review.html", {
         "version": __version__, "source": source, "choices": CHOICES,
         "source_json": source.model_dump_json() if source else "",
-        "values": values or {}, "error": error, "reopened": reopened,
+        "values": values or {}, "error": error, "reopened": reopened, "review_kind": _REVIEW_KIND,
     }, status_code=status, headers={"Cache-Control": "no-store"})
 
 

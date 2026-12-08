@@ -112,6 +112,22 @@ def test_a_saved_record_reopens_with_its_decisions(client, source):
     assert finished.report_sha256 == record.report_sha256
 
 
+def test_the_file_picker_accepts_the_review_record_kind_it_will_be_given(client, source):
+    # The picker's script validates the chosen file before the form is sent. It
+    # must accept the "kind" an exported review record carries, or the browser
+    # refuses to submit a record the server would reopen.
+    from pathlib import Path
+
+    record = json.loads(dump_review(make_review(
+        source, "R. Reviewer", [{"rule_id": "warning", "choice": "pending", "note": ""},
+                                {"rule_id": "brand", "choice": "agree", "note": ""}], "")))
+    page = client.get("/review")
+    accepted = re.search(r'data-accept-review="([^"]+)"', page.text)
+    assert accepted and accepted.group(1) == record["kind"]
+    script = (Path(__file__).parents[1] / "src/label_assay/web/static/reports.js").read_text(encoding="utf-8")
+    assert f'REVIEW_KIND = "{record["kind"]}"' in script
+
+
 def test_a_tampered_record_is_not_reopened(client, source):
     data = make_review(source, "Reviewer", [{"rule_id": "warning", "choice": "agree", "note": ""},
                                             {"rule_id": "brand", "choice": "agree", "note": ""}],
