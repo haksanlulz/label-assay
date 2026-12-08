@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased, review flow and CI
+
+- **Review this label** on every result page opens the review form on that report directly; no saving and re-uploading the JSON.
+- `/review` reopens a saved review record, after checking its digest, with its reviewer, decisions and notes filled in, so pending decisions can be finished.
+- The offline evaluation workflow runs `ruff check`, the whole suite except the live reader tests, and the offline gate, on every pull request and every push to `main`.
+- README: the offline gate's counts are 14 cases and 56 decisions; `/compare` and `/review` are deployed, not local only.
+
 ## Unreleased, 2026-12-07
 
 - A second look at scan lines the first read left unconfirmed. When the scan located the warning but does not contain it exactly, each statement line that is not a stretch of the statute, and each line-sized gap where the detector dropped a line, is read again as a magnified strip; the read is used only when two magnifications agree, every strip is a stretch of the statute, and the assembled read then contains it exactly. A short field the scan did not corroborate (an alcohol statement read "8o") gets the same second read of its one line. Nothing lowers the bar: a changed letter on the label reads back changed.

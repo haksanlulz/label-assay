@@ -1,5 +1,7 @@
 (function () {
   "use strict";
+  // The "kind" a saved human-review record carries (web/review.py).
+  var REVIEW_KIND = "label-assay-human-review";
   // These buttons do nothing without this script, so the page ships them
   // hidden and they appear only once it is running.
   document.querySelectorAll("[data-print],[data-download-html],[data-save-report]").forEach(function (button) {
@@ -41,9 +43,23 @@
       select.replaceChildren();
       try {
         var file = input.files[0];
-        if (!file || file.size > 5 * 1024 * 1024) { throw new Error("Choose a JSON report no larger than 5 MB."); }
+        var acceptsReview = input.dataset.acceptReview === REVIEW_KIND;
+        var limit = (acceptsReview ? 32 : 5) * 1024 * 1024;
+        if (!file || file.size > limit) {
+          throw new Error(acceptsReview ? "Choose a report up to 5 MB or a review record up to 32 MB."
+                                        : "Choose a JSON report no larger than 5 MB.");
+        }
         var data = JSON.parse(await file.text());
         if (input.files[0] !== selectedFile) { return; }
+        if (acceptsReview && data && data.kind === REVIEW_KIND) {
+          // A saved review record opens its own label; there is no row to choose.
+          var own = document.createElement("option"); own.value = 0;
+          own.textContent = "The label this review record was made for"; select.append(own);
+          input.setCustomValidity(""); input.removeAttribute("aria-invalid");
+          error.textContent = "";
+          return;
+        }
+        if (file.size > 5 * 1024 * 1024) { throw new Error("Choose a JSON report no larger than 5 MB."); }
         if (data.schema_version !== 1 || !Array.isArray(data.items)) { throw new Error("Choose a LabelAssay full-report JSON export."); }
         data.items.forEach(function (item, index) {
           if (item.status !== "done" || !item.report) { return; }
