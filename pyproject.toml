@@ -19,6 +19,8 @@ dependencies = [
     # anthropic at module load; OCR and the bold check use the rest), so they are
     # real runtime dependencies, not optional.
     "anthropic>=0.42",
+    # The OpenAI reader talks to the Responses API directly.
+    "httpx>=0.28",
     "rapidocr-onnxruntime>=1.4",
     "opencv-python-headless>=4.10",
     "scikit-image>=0.24",

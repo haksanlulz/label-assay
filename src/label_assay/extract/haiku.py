@@ -20,63 +20,16 @@ import anthropic
 from pydantic import ValidationError
 
 from label_assay.extract.base import Extraction
+from label_assay.extract.prompt import READER_PROMPT, conformance_error, extraction_schema, media_type
 
-_PROMPT = (
-    "You are assisting a TTB label examiner. Read this U.S. alcohol beverage "
-    "label and extract only what is VISIBLE in the image. For each field: first "
-    "quote the exact text as printed, then say whether it is present, then give "
-    "the value. If a field is not visible, set found to false and verbatim to "
-    "null. Do NOT guess and do NOT recite what such a label usually says. Report "
-    "the government warning exactly as printed, including any deviation from the "
-    "standard wording or capitalization."
-)
-
-_FIELD_SCHEMA = {
-    "type": "object",
-    "properties": {
-        "verbatim": {"type": ["string", "null"], "description": "Exact text as printed, or null if not visible."},
-        "found": {"type": "boolean", "description": "True only if the field is visible on the label."},
-        "value": {"type": ["string", "null"], "description": "The value, lightly cleaned; null if not found."},
-    },
-    "required": ["verbatim", "found", "value"],
-}
-# The warning is judged on its quote alone (verify/engine.py), and the quote is
-# the longest thing the model writes. Asked for a value too, it usually wrote
-# the statement out a second time: measured on the 11 registry labels, 372
-# output tokens at the median against 345 without, and the reply's time is
-# almost all generation. So this one field's value slot is told to stay null.
-_WARNING_SCHEMA = {
-    **_FIELD_SCHEMA,
-    "properties": {
-        **_FIELD_SCHEMA["properties"],
-        "value": {
-            "type": ["string", "null"],
-            "description": "Always null for this field: the verbatim quote is the value. Do not repeat it.",
-        },
-    },
-}
-_FIELDS = tuple(Extraction.model_fields)
+# The prompt and field schema are shared with every provider (extract/prompt.py).
+_PROMPT = READER_PROMPT
 _TOOL = {
     "name": "record_label_fields",
     "description": "Record the mandatory fields visible on the alcohol beverage label.",
-    "input_schema": {
-        "type": "object",
-        "properties": {
-            name: _WARNING_SCHEMA if name == "government_warning" else _FIELD_SCHEMA for name in _FIELDS
-        },
-        "required": list(_FIELDS),
-    },
+    "input_schema": extraction_schema(),
 }
-
-
-def _media_type(image: bytes) -> str:
-    if image[:8] == b"\x89PNG\r\n\x1a\n":
-        return "image/png"
-    if image[:3] == b"\xff\xd8\xff":
-        return "image/jpeg"
-    if image[:4] == b"RIFF" and image[8:12] == b"WEBP":
-        return "image/webp"
-    raise ValueError("unsupported image type (expected PNG, JPEG, or WEBP)")
+_media_type = media_type
 
 
 class HaikuExtractor:
@@ -118,19 +71,7 @@ class HaikuExtractor:
                 try:
                     return Extraction.model_validate(block.input)
                 except ValidationError as exc:
-                    # A malformed tool payload is possible even under tool_choice
-                    # (the API forces tool *use*, not a schema-valid input). The
-                    # ValidationError repr embeds the offending input values —
-                    # here, the transcribed label text — so re-raise with only
-                    # the field locations and error types. That is enough to
-                    # diagnose a schema drift without the transcription reaching
-                    # the log. `from None` drops the original so its repr cannot
-                    # ride along in the traceback.
-                    where = "; ".join(
-                        ".".join(str(part) for part in err["loc"]) + f" ({err['type']})"
-                        for err in exc.errors()
-                    )
-                    raise RuntimeError(
-                        f"model returned a non-conforming extraction: {where}"
-                    ) from None
+                    # Field locations and error types only: the error's repr
+                    # carries the transcribed label text (extract/prompt.py).
+                    raise conformance_error(exc) from None
         raise RuntimeError("model did not return the expected tool call")
