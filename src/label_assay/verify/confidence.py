@@ -27,7 +27,12 @@ _FIELDS = tuple(Extraction.model_fields)
 # Fields whose numbers decide a rule: a quote that reads well but names a
 # number the scan did not see ("7000 mL" over a printed "750 mL") is unconfirmed.
 _NUMERIC_FIELDS = frozenset({"alcohol_content", "net_contents"})
-_NUMBER = re.compile(r"(?<![\d.,])(\d+(?:\.\d+)?)(?![\d.]|,\d)\s*(%|percent\b|proof\b)?", re.I)
+# A number starts where no digit, point or comma comes before it, so "80" is
+# not read out of "1.80" or ".80". The one exception is a period that closes a
+# word: "Vol.80 Proof" is an abbreviation run onto the proof, which a scan
+# produces whenever it drops the space, and the 80 there is the whole number.
+_NUMBER = re.compile(
+    r"(?:(?<![\d.,])|(?<=[A-Za-z]\.))(\d+(?:\.\d+)?)(?![\d.]|,\d)\s*(%|percent\b|proof\b)?", re.I)
 
 
 def ocr_is_alive(lines: list[OcrLine]) -> bool:
